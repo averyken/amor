@@ -869,18 +869,15 @@ async function callEdgeFunction(functionName, payload) {
           document.getElementById('ltr-done')?.addEventListener('click', closeAll);
 
           document.getElementById('ltr-toggle-read')?.addEventListener('click', () => {
-            letters = letters.map((x) => x.id === state.readingLetterId ? { ...x, isRead: !x.isRead } : x);
-            sSet('letters', letters); render();
-          });
-          document.getElementById('ltr-ask-del')?.addEventListener('click', () => {
-            state.confirmDeleteId = state.readingLetterId; state.readingLetterId = null; renderModals();
-          });
-          document.getElementById('del-cancel')?.addEventListener('click', closeAll);
-          document.getElementById('del-confirm')?.addEventListener('click', () => {
-            letters = letters.filter((x) => x.id !== state.confirmDeleteId);
-            sSet('letters', letters); state.confirmDeleteId = null;
-            toast('Letter removed.'); render();
-          });
+  toast('Read status is not available yet.');
+});
+
+document.getElementById('ltr-ask-del')?.addEventListener('click', () => {
+  toast('Letter removal is handled through moderation.');
+});
+
+document.getElementById('del-cancel')?.addEventListener('click', closeAll);
+document.getElementById('del-confirm')?.addEventListener('click', closeAll);
 
           document.getElementById('code-form')?.addEventListener('submit', async (e) => {
   e.preventDefault();
