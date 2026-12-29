@@ -1174,7 +1174,8 @@ document.getElementById('create-form')?.addEventListener('submit', async (e) => 
 
       if (route.name === 'letters') {
         const ownerLetters = await fetchOwnerLetters(route.slug);
-        app.innerHTML = renderLetters(heart, ownerLetters);
+state.ownerLetters = ownerLetters;
+app.innerHTML = renderLetters(heart, ownerLetters);
       } else if (route.name === 'heart') {
         app.innerHTML = renderHeartPage(route.slug);
       } else {
