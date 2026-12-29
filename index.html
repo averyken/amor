@@ -778,7 +778,7 @@ async function callEdgeFunction(functionName, payload) {
       </form>
     </div>
   </div>`;
-            else if (state.modal === 'mycode') {
+          } else if (state.modal === 'mycode') {
             html += `<div id="modal-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-[2px]">
               <div class="w-full max-w-sm rounded-sm border border-hairline bg-ivory p-8 text-center shadow-xl animate-fade" onclick="event.stopPropagation()">
                 <button id="modal-close" type="button" class="float-right text-muted hover:text-ink"><i data-lucide="x" class="h-4 w-4"></i></button>
