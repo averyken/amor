@@ -1071,15 +1071,22 @@ document.getElementById('create-form')?.addEventListener('submit', async (e) => 
           }
 
           if (route.name === 'letters') {
-            document.querySelectorAll('.filter-link').forEach((b) => b.addEventListener('click', () => { state.filter = b.dataset.filter; render(); }));
-            document.querySelectorAll('.envelope-open-btn').forEach((b) => b.addEventListener('click', () => {
-              const id = b.dataset.openId;
-              letters = letters.map((x) => x.id === id ? { ...x, isRead: true } : x);
-              sSet('letters', letters); state.readingLetterId = id;
-              playChime(493.88);
-              render();
-            }));
-          }
+  document.querySelectorAll('.filter-link').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.filter = b.dataset.filter;
+      render();
+    });
+  });
+
+  document.querySelectorAll('.envelope-open-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      const id = b.dataset.openId;
+      state.readingLetterId = id;
+      playChime(493.88);
+      renderModals();
+    });
+  });
+}
 
           if (route.name === 'write') {
             const d = state.writeDraft;
