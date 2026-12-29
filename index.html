@@ -1011,25 +1011,51 @@ document.getElementById('create-form')?.addEventListener('submit', async (e) => 
               const c = document.getElementById('w-count');
               if (c) c.textContent = `${d.message.length} / 1000`;
             });
-            document.getElementById('write-form')?.addEventListener('submit', (e) => {
-              e.preventDefault();
-              if (!d.isAnonymous && !d.senderName.trim()) { d.error = 'Please enter your name or choose to send anonymously.'; render(); return; }
-              if (!d.subject.trim() || d.message.trim().length < 3) { d.error = 'Please add a subject and a short message.'; render(); return; }
-              const nl = {
-                id: `ltr-${Date.now()}`,
-                heartId: heart.id,
-                senderName: d.isAnonymous ? 'Anonymous' : d.senderName.trim(),
-                isAnonymous: d.isAnonymous,
-                subject: d.subject.trim(),
-                message: d.message.trim(),
-                createdAt: new Date().toISOString(),
-                isRead: false,
-              };
-              letters = [nl, ...letters]; sSet('letters', letters);
-              d.sent = true; d.error = '';
-              playChime(659.25);
-              render();
-            });
+            document.getElementById('write-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  if (!d.isAnonymous && !d.senderName.trim()) {
+    d.error = 'Please enter your name or choose to send anonymously.';
+    render();
+    return;
+  }
+
+  if (!d.subject.trim() || d.message.trim().length < 3) {
+    d.error = 'Please add a subject and a short message.';
+    render();
+    return;
+  }
+
+  const submitButton = e.currentTarget.querySelector('button[type="submit"]');
+
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = 'Sending...';
+  }
+
+  try {
+    const result = await callEdgeFunction('submit-letter', {
+      public_id: heart.id,
+      sender_name: d.isAnonymous ? 'Anonymous' : d.senderName.trim(),
+      subject: d.subject.trim(),
+      message: d.message.trim(),
+    });
+
+    if (!result.success) {
+      throw new Error('Your letter could not be sent.');
+    }
+
+    d.sent = true;
+    d.error = '';
+
+    playChime(659.25);
+    render();
+
+  } catch (error) {
+    d.error = error.message || 'Something went wrong. Please try again.';
+    render();
+  }
+});
           }
         }
 
