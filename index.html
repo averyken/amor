@@ -150,6 +150,31 @@
         const CUPID_IMG = './assets/cupid-figurine.webp';
         const STORAGE_PREFIX = 'cupidheart_editorial_v1_';
 
+        const SUPABASE_URL = 'https://xeivalmmoikjvjnorlnp.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_0IeQywHOojK9j0uj9jML9g_4yhUq5B6';
+
+async function callEdgeFunction(functionName, payload) {
+  const response = await fetch(
+    `${SUPABASE_URL}/functions/v1/${functionName}`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_PUBLISHABLE_KEY,
+      },
+      body: JSON.stringify(payload),
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || 'Request failed.');
+  }
+
+  return data;
+}
+
         // Subtle ceramic glazes applied via CSS filter so the single 3D sculpture shifts mood gracefully
         const GLAZES = [
           { id: 'dusty-rose', name: 'Dusty Rose', swatch: '#B85C70', filter: 'none' },
