@@ -876,16 +876,82 @@ async function callEdgeFunction(functionName, payload) {
 
           if (route.name === 'create') {
             const d = state.createDraft;
-            document.getElementById('c-owner')?.addEventListener('input', (e) => {
-              d.ownerName = e.target.value;
-              const autoT = formatHeartTitle(d.ownerName);
-              const el = document.getElementById('create-prev-owner');
-              if (el) el.textContent = d.ownerName.trim() || 'Your Name';
-              const pt = document.getElementById('create-prev-title');
-              if (pt) pt.textContent = autoT;
-              const hint = document.querySelector('#c-auto-title-hint span');
-              if (hint) hint.textContent = autoT;
-            });
+            
+document.getElementById('create-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  if (!d.ownerName.trim()) {
+    d.error = 'Please enter your display name.';
+    render();
+    return;
+  }
+
+  const submitButton = e.currentTarget.querySelector('button[type="submit"]');
+
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = 'Creating your heart...';
+  }
+
+  try {
+    const autoTitle = formatHeartTitle(d.ownerName);
+
+    const result = await callEdgeFunction('create-heart', {
+      owner_name: d.ownerName.trim(),
+      heart_title: autoTitle,
+      description: d.description.trim() || "I'm here to confess something...",
+      glaze_id: d.glazeId,
+    });
+
+    if (!result.success || !result.heart) {
+      throw new Error('The heart could not be created.');
+    }
+
+    const created = result.heart;
+
+    const nh = {
+      id: created.public_id,
+      slug: created.public_id,
+      accessCode: result.access_code,
+      ownerName: created.owner_name,
+      title: created.heart_title,
+      description: created.description,
+      glazeId: created.glaze_id,
+      createdAt: created.created_at,
+    };
+
+    hearts = [nh, ...hearts];
+    activeHeartId = nh.id;
+
+    // Store the owner session only for this browser session.
+    sessionStorage.setItem(
+      `amor_owner_session_${created.public_id}`,
+      result.owner_session_token
+    );
+
+    sSet('active_heart_id', activeHeartId);
+
+    state.createDraft = {
+      ownerName: '',
+      title: '',
+      description: '',
+      glazeId: 'dusty-rose',
+      error: '',
+    };
+
+    state.viewAsVisitor = false;
+    state.modal = 'mycode';
+
+    playAccessCodeChime();
+
+    window.location.hash =
+      `#/heart/${encodeURIComponent(nh.slug)}`;
+
+  } catch (error) {
+    d.error = error.message || 'Something went wrong. Please try again.';
+    render();
+  }
+});
             document.getElementById('c-desc')?.addEventListener('input', (e) => { d.description = e.target.value; });
             document.querySelectorAll('.glaze-btn').forEach((b) => b.addEventListener('click', () => { d.glazeId = b.dataset.glaze; render(); }));
             document.getElementById('create-form')?.addEventListener('submit', (e) => {
