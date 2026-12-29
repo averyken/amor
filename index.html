@@ -954,28 +954,7 @@ document.getElementById('create-form')?.addEventListener('submit', async (e) => 
 });
             document.getElementById('c-desc')?.addEventListener('input', (e) => { d.description = e.target.value; });
             document.querySelectorAll('.glaze-btn').forEach((b) => b.addEventListener('click', () => { d.glazeId = b.dataset.glaze; render(); }));
-            document.getElementById('create-form')?.addEventListener('submit', (e) => {
-              e.preventDefault();
-              if (!d.ownerName.trim()) { d.error = 'Please enter your display name.'; render(); return; }
-              const autoTitle = formatHeartTitle(d.ownerName);
-              const nh = {
-                id: `heart-${Date.now()}`,
-                slug: genSlug(d.ownerName, autoTitle),
-                accessCode: genCode(d.ownerName),
-                ownerName: d.ownerName.trim(),
-                title: autoTitle,
-                description: d.description.trim() || "I'm here to confess something...",
-                glazeId: d.glazeId,
-                createdAt: new Date().toISOString(),
-              };
-              hearts = [nh, ...hearts]; activeHeartId = nh.id;
-              sSet('hearts', hearts); sSet('active_heart_id', activeHeartId);
-              state.createDraft = { ownerName: '', title: '', description: '', glazeId: 'dusty-rose', error: '' };
-              state.viewAsVisitor = false;
-              state.modal = 'mycode';
-              playAccessCodeChime();
-              window.location.hash = `#/heart/${encodeURIComponent(nh.slug)}`;
-            });
+          
           }
 
           if (route.name === 'heart') {
