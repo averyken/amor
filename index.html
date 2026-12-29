@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>amor — Letters Kept Inside a Heart</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ivory: '#F7F5F0',
+              ink: '#302D2A',
+              muted: '#858078',
+              rose: {
+                deep: '#B85C70',
+                hover: '#A14C5F',
+                soft: '#EBCBD0',
+                mist: '#F2E4E2',
+              },
+              hairline: '#E6E0D8',
+            },
+            fontFamily: {
+              serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+              sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      html { scroll-behavior: smooth; overflow-x: clip; }
+      body {
+        background-color: #F7F5F0;
+        color: #302D2A;
+        font-family: 'Inter', system-ui, sans-serif;
+        overflow-x: clip;
+        -webkit-font-smoothing: antialiased;
+      }
+      button, a, input, textarea, select { touch-action: manipulation; }
+      img { max-width: 100%; height: auto; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+      .font-serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+      /* Seamless museum-photo blend onto #F7F5F0 ivory */
+      .sculpture-blend {
+        
+        -webkit-mask-image: radial-gradient(ellipse 88% 86% at 50% 54%, #000 68%, transparent 100%);
+        mask-image: radial-gradient(ellipse 88% 86% at 50% 54%, #000 68%, transparent 100%);
+        transition: filter 0.4s ease, transform 0.6s ease;
+      }
+      .stationery-sheet {
+        background-color: #FFFDF9;
+        box-shadow: 0 24px 60px -28px rgba(48, 45, 42, 0.22), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+      }
+      @keyframes gentleFade {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fade { animation: gentleFade 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .envelope-card {
+        background-color: #FFFEFB;
+        border: 1px solid #E6E0D8;
+        transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      }
+      .envelope-card:hover {
+        transform: translateY(-3px);
+        border-color: #D8B9BE;
+        box-shadow: 0 14px 30px -18px rgba(48, 45, 42, 0.2);
+      }
+      .editorial-input {
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid #DCD5CC;
+        border-radius: 0;
+        padding: 0.7rem 0;
+        min-height: 44px;
+        width: 100%;
+        color: #302D2A;
+        font-size: 16px;
+        transition: border-color 0.2s ease;
+      }
+      @media (min-width: 640px) {
+        .editorial-input { font-size: 0.95rem; }
+      }
+      .editorial-input:focus {
+        outline: none;
+        border-bottom-color: #B85C70;
+      }
+      .editorial-input::placeholder { color: #A8A198; }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col bg-ivory text-ink">
+    <!-- Minimal Header -->
+    <header class="sticky top-0 z-30 bg-ivory/90 backdrop-blur-sm">
+      <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-8 lg:px-10">
+        <a href="#/" class="inline-flex min-h-[44px] items-center font-serif text-[1.45rem] sm:text-2xl italic font-medium tracking-tight text-ink transition-opacity hover:opacity-75">
+          amor
+        </a>
+        <div class="flex items-center gap-1 sm:gap-2 text-muted">
+          <button id="util-help" type="button" title="Help" aria-label="Help" class="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:text-ink">
+            <i data-lucide="help-circle" class="h-4 w-4 stroke-[1.6]"></i>
+          </button>
+          <button id="util-lang" type="button" title="Toggle language" class="inline-flex h-11 min-w-[44px] items-center justify-center rounded-full px-2 text-xs font-medium tracking-wider uppercase transition-colors hover:text-ink">
+            EN
+          </button>
+          <button id="util-sound" type="button" title="Toggle subtle sound" aria-label="Toggle sound" class="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:text-ink">
+            <i data-lucide="volume-2" class="h-4 w-4 stroke-[1.6]"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main View -->
+    <main id="app" class="flex-1 flex flex-col"></main>
+
+    <!-- Minimal Footer -->
+    <footer class="mt-auto py-8">
+      <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 text-xs text-muted sm:flex-row sm:px-10">
+        <div class="flex items-center gap-5">
+          <button type="button" id="footer-help" class="inline-flex min-h-[40px] items-center transition-colors hover:text-ink">Help</button>
+          <button type="button" id="footer-about" class="inline-flex min-h-[40px] items-center transition-colors hover:text-ink">About</button>
+          <a href="#/letters" class="inline-flex min-h-[40px] items-center transition-colors hover:text-ink">Letters</a>
+        </div>
+        <p>© 2026 amor <span class="mx-1.5 text-[#C9C1B6]">·</span> <span class="font-medium text-ink/70">by HeralDev</span></p>
+      </div>
+    </footer>
+
+    <!-- Modal & Toast Layers -->
+    <div id="modal-root"></div>
+    <div id="toast-root" class="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 pointer-events-none"></div>
+
+    <script>
+      (function () {
+        const HEART_IMG = './assets/heart-centerpiece.webp';
+        const CUPID_IMG = './assets/cupid-figurine.webp';
+        const STORAGE_PREFIX = 'cupidheart_editorial_v1_';
+
+        // Subtle ceramic glazes applied via CSS filter so the single 3D sculpture shifts mood gracefully
+        const GLAZES = [
+          { id: 'dusty-rose', name: 'Dusty Rose', swatch: '#B85C70', filter: 'none' },
+          { id: 'crimson-velvet', name: 'Crimson', swatch: '#B91C3C', filter: 'saturate(2.45) contrast(1.12) brightness(0.84) hue-rotate(-14deg)' },
+          { id: 'blush-petal', name: 'Soft Blush', swatch: '#F0B6C5', filter: 'brightness(1.16) saturate(1.25) hue-rotate(-5deg)' },
+          { id: 'warm-cream', name: 'Porcelain', swatch: '#DDD1C0', filter: 'brightness(1.12) saturate(0.24) sepia(0.22)' },
+          { id: 'lavender-mist', name: 'Lavender', swatch: '#8F74B8', filter: 'saturate(1.9) hue-rotate(-78deg) brightness(0.98)' },
+          { id: 'terracotta', name: 'Terracotta', swatch: '#C26A4A', filter: 'saturate(2.05) hue-rotate(19deg) brightness(0.92)' },
+          { id: 'sage-clay', name: 'Sage Clay', swatch: '#6B8F79', filter: 'saturate(1.45) hue-rotate(148deg) brightness(0.95)' },
+          { id: 'midnight-plum', name: 'Plum', swatch: '#5E3852', filter: 'brightness(0.75) saturate(1.6) contrast(1.12) hue-rotate(-34deg)' },
+        ];
+
+        function formatHeartTitle(name) {
+          const clean = String(name || '').trim();
+          if (!clean) return 'Your Heart';
+          return clean.toLowerCase().endsWith('s') ? `${clean}' Heart` : `${clean}'s Heart`;
+        }
+
+        const I18N = {
+          EN: {
+            heroTitle: 'A quiet place for Valentine letters.',
+            heroSub: 'Create a heart, share its link, and gather notes from the people who matter.',
+            createBtn: 'Create your heart',
+            enterCode: 'Already have a heart? Enter code',
+            shareBtn: 'Share my heart',
+            writeBtn: 'Write a letter',
+            myLetters: 'My letters',
+            accessCode: 'My access code',
+            customize: 'Customize heart',
+            lettersReceived: (n) => `${n} ${n === 1 ? 'letter' : 'letters'} received`,
+            createdLabel: (d) => `Created ${d}`,
+            collectionTitle: (name) => `${name}’s letters`,
+            sendBtn: 'Send letter',
+            sentTitle: 'Your letter has been delivered.',
+            sentSub: (name) => `Thank you for leaving a note for ${name}. It is now resting safely inside their heart.`,
+            backToHeart: 'Return to heart',
+            backToLetters: 'Back to letters',
+            anonymousOpt: 'Send anonymously',
+            createHeading: 'Create your heart',
+            createSub: 'Choose a name and a quiet message to welcome your letters.',
+            helpLabel: 'Help',
+            aboutLabel: 'About',
+            emptyLetters: 'No letters have arrived yet.',
+            emptySub: 'Share your link and your heart will quietly hold every note sent to you.',
+            visitorMode: 'Preview as visitor',
+            ownerMode: 'Back to owner view',
+          },
+          FIL: {
+            heroTitle: 'Isang tahimik na tahanan para sa mga liham.',
+            heroSub: 'Gumawa ng puso, ibahagi ang link, at tipunin ang mga mensahe mula sa mga taong mahalaga.',
+            createBtn: 'Gumawa ng iyong puso',
+            enterCode: 'May puso ka na ba? Ilagay ang code',
+            shareBtn: 'Ibahagi ang puso ko',
+            writeBtn: 'Sumulat ng liham',
+            myLetters: 'Mga liham ko',
+            accessCode: 'Ang access code ko',
+            customize: 'Baguhin ang puso',
+            lettersReceived: (n) => `${n} ${n === 1 ? 'liham' : 'na liham'} ang natanggap`,
+            createdLabel: (d) => `Ginawa noong ${d}`,
+            collectionTitle: (name) => `Mga liham ni ${name}`,
+            sendBtn: 'Ipadala ang liham',
+            sentTitle: 'Naipadala na ang iyong liham.',
+            sentSub: (name) => `Salamat sa iyong mensahe para kay ${name}. Nasa loob na ito ng kanyang puso.`,
+            backToHeart: 'Bumalik sa puso',
+            backToLetters: 'Bumalik sa mga liham',
+            anonymousOpt: 'Ipadala nang hindi nagpapakilala',
+            createHeading: 'Gumawa ng iyong puso',
+            createSub: 'Pumili ng pangalan at maikling mensahe para sa iyong mga bisita.',
+            helpLabel: 'Tulong',
+            aboutLabel: 'Tungkol',
+            emptyLetters: 'Wala pang dumarating na liham.',
+            emptySub: 'Ibahagi ang iyong link upang makatanggap ng mga mensahe.',
+            visitorMode: 'Tingnan bilang bisita',
+            ownerMode: 'Bumalik bilang may-ari',
+          },
+        };
+
+        const SEED_HEARTS = [
+          {
+            id: 'heart-maya',
+            slug: 'maya-valentine',
+            accessCode: 'MAYA26',
+            ownerName: 'Maya',
+            title: "Maya’s Heart",
+            description: 'Leave a quiet note, a small memory from the past year, or a kind wish for Valentine’s Day.',
+            glazeId: 'dusty-rose',
+            createdAt: '2026-02-01T09:00:00.000Z',
+          },
+        ];
+
+        const SEED_LETTERS = [
+          {
+            id: 'ltr-101',
+            heartId: 'heart-maya',
+            senderName: 'Clara',
+            isAnonymous: false,
+            subject: 'Late coffee runs',
+            message: 'Thank you for turning ordinary afternoons into the moments I remember most. Your patience and quiet kindness always steady the room.\n\nWishing you a calm, warm Valentine’s Day.',
+            createdAt: '2026-02-12T15:20:00.000Z',
+            isRead: false,
+          },
+          {
+            id: 'ltr-102',
+            heartId: 'heart-maya',
+            senderName: 'Anonymous',
+            isAnonymous: true,
+            subject: 'A quiet note',
+            message: 'You probably do not notice how often you make someone else’s day lighter just by remembering the little things. I hope February brings that same warmth back to you.',
+            createdAt: '2026-02-11T19:45:00.000Z',
+            isRead: false,
+          },
+          {
+            id: 'ltr-103',
+            heartId: 'heart-maya',
+            senderName: 'Liam',
+            isAnonymous: false,
+            subject: 'For your evening walk',
+            message: 'Happy Valentine’s Day, Maya. Thank you for always recommending good books and never rushing a conversation. Here is to another year of unhurried weekends.',
+            createdAt: '2026-02-09T11:10:00.000Z',
+            isRead: true,
+          },
+        ];
+
+        // Storage helpers (wrapped in try/catch for Canvas safety)
+        const sGet = (k, fb) => { try { const v = localStorage.getItem(STORAGE_PREFIX + k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
+        const sSet = (k, v) => { try { localStorage.setItem(STORAGE_PREFIX + k, JSON.stringify(v)); } catch {} };
+
+        let hearts = sGet('hearts', null);
+        let letters = sGet('letters', null);
+        if (!Array.isArray(hearts) || !hearts.length) { hearts = [...SEED_HEARTS]; sSet('hearts', hearts); }
+        if (!Array.isArray(letters)) { letters = [...SEED_LETTERS]; sSet('letters', letters); }
+        let activeHeartId = sGet('active_heart_id', hearts[0].id);
+        if (!hearts.some((h) => h.id === activeHeartId)) { activeHeartId = hearts[0].id; sSet('active_heart_id', activeHeartId); }
+
+        let state = {
+          lang: sGet('lang', 'EN'),
+          soundOn: sGet('sound', true),
+          viewAsVisitor: false,
+          filter: 'all',
+          readingLetterId: null,
+          confirmDeleteId: null,
+          modal: null, // 'code' | 'mycode' | 'customize' | 'help' | 'about'
+          createDraft: { ownerName: '', title: '', description: '', glazeId: 'dusty-rose', error: '' },
+          writeDraft: { slug: null, senderName: '', isAnonymous: false, subject: '', message: '', error: '', sent: false },
+        };
+
+        // Subtle Web Audio chime
+        let audioCtx = null;
+        function playChime(freq = 523.25) {
+          if (!state.soundOn) return;
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.045, audioCtx.currentTime + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.55);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.58);
+          } catch {}
+        }
+
+        function playAccessCodeChime() {
+          if (!state.soundOn) return;
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            [523.25, 659.25, 783.99].forEach((freq, i) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now + i * 0.085);
+              gain.gain.setValueAtTime(0.001, now + i * 0.085);
+              gain.gain.exponentialRampToValueAtTime(0.045, now + i * 0.085 + 0.025);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.085 + 0.55);
+              osc.connect(gain); gain.connect(audioCtx.destination);
+              osc.start(now + i * 0.085);
+              osc.stop(now + i * 0.085 + 0.58);
+            });
+          } catch {}
+        }
+
+        const t = () => I18N[state.lang] || I18N.EN;
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const getGlaze = (id) => GLAZES.find((g) => g.id === id) || GLAZES[0];
+        const getActiveHeart = () => hearts.find((h) => h.id === activeHeartId) || hearts[0];
+        const getHeartBySlug = (slug) => hearts.find((h) => h.slug === decodeURIComponent(slug || '')) || null;
+        const getHeartLetters = (hid) => letters.filter((l) => l.heartId === hid).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        const fmtDate = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }); } catch { return 'Recent'; } };
+        const fmtShort = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch { return ''; } };
+        const genCode = (owner) => `${(owner || 'CP').replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase().padEnd(2, 'X')}${Math.random().toString(36).slice(2, 6).toUpperCase()}`.slice(0, 6);
+        const genSlug = (owner, title) => `${(owner || title || 'heart').toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-').slice(0, 22)}-${Math.random().toString(36).slice(2, 6)}`;
+        const makeShareUrl = (slug) => `${window.location.href.split('#')[0]}#/heart/${encodeURIComponent(slug)}`;
+
+        async function copyText(str) {
+          if (navigator.clipboard && window.isSecureContext) {
+            try { await navigator.clipboard.writeText(str); return true; } catch {}
+          }
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = str; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta); return ok;
+          } catch { return false; }
+        }
+
+        function toast(msg) {
+          const el = document.getElementById('toast-root');
+          el.innerHTML = `<div class="animate-fade rounded-full border border-hairline bg-white px-5 py-2.5 text-xs font-medium tracking-wide text-ink shadow-sm">${esc(msg)}</div>`;
+          clearTimeout(window.__chToast);
+          window.__chToast = setTimeout(() => { el.innerHTML = ''; }, 2400);
+        }
+
+        function parseRoute() {
+          const h = (window.location.hash || '#/').replace(/^#/, '');
+          const p = h.split('/').filter(Boolean);
+          if (!p.length) return { name: 'home' };
+          if (p[0] === 'create') return { name: 'create' };
+          if (p[0] === 'letters') return { name: 'letters' };
+          if (p[0] === 'heart' && p[1] && p[2] === 'write') return { name: 'write', slug: p[1] };
+          if (p[0] === 'heart' && p[1]) return { name: 'heart', slug: p[1] };
+          return { name: 'home' };
+        }
+
+        function updateHeaderControls() {
+          document.getElementById('util-lang').textContent = state.lang;
+          const snd = document.getElementById('util-sound');
+          snd.innerHTML = `<i data-lucide="${state.soundOn ? 'volume-2' : 'volume-x'}" class="h-4 w-4 stroke-[1.6]"></i>`;
+          document.getElementById('footer-help').textContent = t().helpLabel;
+          document.getElementById('footer-about').textContent = t().aboutLabel;
+        }
+
+        // ---- Views ----
+        function renderHome() {
+          return `<section class="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-5 py-6 text-center sm:px-8 sm:py-12 animate-fade">
+            <h1 class="font-serif text-[2.15rem] sm:text-5xl md:text-6xl font-normal tracking-tight text-ink leading-[1.1] max-w-3xl [text-wrap:balance]">
+              ${t().heroTitle}
+            </h1>
+            <p class="mt-3.5 max-w-md text-sm leading-relaxed text-muted sm:mt-4 sm:text-[15px]">
+              ${t().heroSub}
+            </p>
+
+            <div class="my-5 w-full max-w-[260px] sm:my-6 sm:max-w-[370px] lg:max-w-[410px]">
+              <img
+                src="${HEART_IMG}"
+                alt="Sculpted matte rose clay heart holding wax-sealed cream letters"
+                class="sculpture-blend mx-auto h-auto w-full select-none"
+                draggable="false"
+                decoding="async"
+              />
+            </div>
+
+            <div class="flex w-full flex-col items-center gap-3 sm:gap-4">
+              <a
+                href="#/create"
+                class="inline-flex min-h-[48px] w-full max-w-[280px] sm:w-auto items-center justify-center rounded-full bg-rose-deep px-8 py-3.5 text-sm font-medium tracking-wide text-white shadow-sm transition-all hover:bg-rose-hover active:scale-[0.99]"
+              >
+                ${t().createBtn}
+              </a>
+              <button
+                id="open-code-btn"
+                type="button"
+                class="inline-flex min-h-[44px] items-center justify-center px-3 text-xs text-muted underline decoration-[#D5CEC4] underline-offset-4 transition-colors hover:text-ink"
+              >
+                ${t().enterCode}
+              </button>
+            </div>
+          </section>`;
+        }
+
+        function renderCreate() {
+          const d = state.createDraft;
+          const g = getGlaze(d.glazeId);
+          return `<section class="mx-auto w-full max-w-5xl px-5 py-6 sm:px-8 sm:py-12 lg:px-10 lg:py-14 animate-fade">
+            <a href="#/" class="mb-8 inline-flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-ink">
+              <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i> amor
+            </a>
+            <div class="grid items-center gap-12 lg:grid-cols-12">
+              <form id="create-form" class="lg:col-span-6 space-y-7" novalidate>
+                <div>
+                  <h1 class="font-serif text-4xl font-normal text-ink sm:text-5xl">${t().createHeading}</h1>
+                  <p class="mt-2 text-sm text-muted">${t().createSub}</p>
+                </div>
+
+                <div class="space-y-6">
+                  <div>
+                    <label for="c-owner" class="block text-[11px] uppercase tracking-[0.14em] text-muted">Display Name</label>
+                    <input id="c-owner" type="text" maxlength="40" value="${esc(d.ownerName)}" placeholder="Anonymous" class="editorial-input" />
+                    <p id="c-auto-title-hint" class="mt-2 text-xs text-muted">Heart title: <span class="font-medium text-ink">${esc(formatHeartTitle(d.ownerName))}</span></p>
+                  </div>
+                  <div>
+                    <label for="c-desc" class="block text-[11px] uppercase tracking-[0.14em] text-muted">Short Invitation</label>
+                    <textarea id="c-desc" rows="2" maxlength="200" placeholder="You have something to say?..." class="editorial-input resize-none">${esc(d.description)}</textarea>
+                  </div>
+                  <div>
+                    <span class="block text-[11px] uppercase tracking-[0.14em] text-muted mb-3">Ceramic Finish</span>
+                    <div class="flex flex-wrap items-center gap-3">
+                      ${GLAZES.map((gl) => `
+                        <button type="button" data-glaze="${gl.id}" class="glaze-btn inline-flex min-h-[44px] items-center gap-2 rounded-full border px-3.5 py-2 text-xs transition-all ${d.glazeId === gl.id ? 'border-ink bg-white text-ink font-medium shadow-sm' : 'border-hairline text-muted hover:border-[#CFC7BC]'}">
+                          <span class="h-4 w-4 rounded-full border border-black/10" style="background:${gl.swatch}"></span>
+                          ${gl.name}
+                        </button>`).join('')}
+                    </div>
+                  </div>
+                </div>
+
+                ${d.error ? `<p class="text-xs text-rose-deep">${esc(d.error)}</p>` : ''}
+
+                <div class="pt-2">
+                  <button type="submit" class="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-full bg-rose-deep px-8 py-3.5 text-sm font-medium text-white transition hover:bg-rose-hover">
+                    ${t().createBtn}
+                  </button>
+                </div>
+              </form>
+
+              <div class="lg:col-span-6 flex flex-col items-center text-center">
+                <div class="w-full max-w-[380px]">
+                  <img id="create-heart-img" src="${HEART_IMG}" alt="Heart centerpiece preview" class="sculpture-blend mx-auto w-full h-auto" style="filter:${g.filter}" />
+                </div>
+                <p id="create-prev-title" class="mt-4 font-serif text-3xl text-ink">${esc(formatHeartTitle(d.ownerName))}</p>
+                <p id="create-prev-owner" class="mt-1 text-xs uppercase tracking-[0.14em] text-muted">${esc(d.ownerName || 'Your Name')}</p>
+              </div>
+            </div>
+          </section>`;
+        }
+
+        function renderHeartPage(slug) {
+          const heart = getHeartBySlug(slug) || getActiveHeart();
+          const list = getHeartLetters(heart.id);
+          const glaze = getGlaze(heart.glazeId);
+          const isVisitor = state.viewAsVisitor;
+
+          return `<section class="relative mx-auto flex w-full max-w-6xl flex-1 items-center px-5 pt-4 pb-24 sm:px-8 sm:py-12 lg:px-10 animate-fade">
+            <div class="grid w-full items-center gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-8">
+              <!-- Left Column -->
+              <div class="lg:col-span-5 order-2 lg:order-1 text-center lg:text-left flex flex-col items-center lg:items-start">
+                <p class="text-[11px] uppercase tracking-[0.16em] text-muted">${esc(heart.ownerName)}</p>
+                <h1 class="mt-2 font-serif text-4xl font-normal leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-6xl">
+                  ${esc(heart.title)}
+                </h1>
+                <p class="mt-3 text-xs text-muted">${t().createdLabel(fmtDate(heart.createdAt))}</p>
+
+                <div class="my-7 h-px w-full max-w-xs bg-hairline"></div>
+
+                <p class="font-serif text-2xl text-ink">${t().lettersReceived(list.length)}</p>
+                <p class="mt-2.5 max-w-sm text-sm leading-relaxed text-muted">
+                  ${esc(heart.description || 'A quiet container waiting for handwritten notes and kind wishes.')}
+                </p>
+
+                <div class="mt-7 flex w-full flex-col items-center gap-4 lg:items-start lg:gap-5">
+                  ${isVisitor ? `
+                    <a href="#/heart/${encodeURIComponent(heart.slug)}/write" class="inline-flex min-h-[48px] w-full max-w-[280px] sm:w-auto items-center justify-center rounded-full bg-rose-deep px-8 py-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-rose-hover">
+                      ${t().writeBtn}
+                    </a>
+                  ` : `
+                    <button id="share-heart-btn" data-url="${esc(makeShareUrl(heart.slug))}" type="button" class="inline-flex min-h-[48px] w-full max-w-[280px] sm:w-auto items-center justify-center gap-2 rounded-full bg-rose-deep px-8 py-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-rose-hover">
+                      ${t().shareBtn}
+                    </button>
+                  `}
+
+                  <div class="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-1 text-xs text-muted">
+                    ${isVisitor ? `
+                      <button id="toggle-visitor-btn" type="button" class="underline decoration-[#D5CEC4] underline-offset-4 hover:text-ink">${t().ownerMode}</button>
+                    ` : `
+                      <a href="#/letters" class="underline decoration-[#D5CEC4] underline-offset-4 hover:text-ink">${t().myLetters}</a>
+                      <button id="show-my-code-btn" type="button" class="underline decoration-[#D5CEC4] underline-offset-4 hover:text-ink">${t().accessCode}</button>
+                      <button id="toggle-visitor-btn" type="button" class="underline decoration-[#D5CEC4] underline-offset-4 hover:text-ink">${t().visitorMode}</button>
+                    `}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: 3D Heart Centerpiece -->
+              <div class="lg:col-span-7 order-1 lg:order-2 flex justify-center relative">
+                <div class="relative w-full max-w-[270px] sm:max-w-[390px] lg:max-w-[520px]">
+                  <img
+                    src="${HEART_IMG}"
+                    alt="${esc(heart.title)} 3D heart centerpiece"
+                    class="sculpture-blend mx-auto h-auto w-full select-none"
+                    style="filter:${glaze.filter}"
+                    draggable="false"
+                  />
+                  <div class="hidden sm:block pointer-events-none absolute -bottom-2 -right-2 w-24 opacity-95 lg:w-28">
+                    <img src="${CUPID_IMG}" alt="Cupid figurine holding a letter" class="sculpture-blend w-full h-auto" draggable="false" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            ${!isVisitor ? `
+              <button id="open-customize-btn" type="button" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-20 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-white/95 px-4 py-2.5 text-xs font-medium text-ink shadow-sm backdrop-blur-sm transition hover:border-[#CFC7BC]">
+                <i data-lucide="sliders-horizontal" class="h-3.5 w-3.5 text-muted"></i>
+                ${t().customize}
+              </button>
+            ` : ''}
+          </section>`;
+        }
+
+        function renderLetters() {
+          const heart = getActiveHeart();
+          const all = getHeartLetters(heart.id);
+          const unread = all.filter((l) => !l.isRead).length;
+          const filtered = state.filter === 'unread' ? all.filter((l) => !l.isRead) : state.filter === 'read' ? all.filter((l) => l.isRead) : all;
+
+          return `<section class="mx-auto w-full max-w-5xl px-5 py-7 sm:px-8 sm:py-12 lg:px-10 lg:py-14 animate-fade">
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between border-b border-hairline pb-7">
+              <div>
+                <a href="#/heart/${encodeURIComponent(heart.slug)}" class="inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink transition-colors">
+                  <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i> ${esc(heart.title)}
+                </a>
+                <h1 class="mt-3 font-serif text-4xl font-normal text-ink sm:text-5xl">
+                  ${t().collectionTitle(esc(heart.ownerName))}
+                </h1>
+                <p class="mt-2 text-sm text-muted">${t().lettersReceived(all.length)}</p>
+              </div>
+
+              <div class="flex items-center gap-5 text-xs">
+                ${[
+                  { id: 'all', lbl: `All (${all.length})` },
+                  { id: 'unread', lbl: `Unread (${unread})` },
+                  { id: 'read', lbl: `Read (${all.length - unread})` },
+                ].map((f) => `
+                  <button type="button" data-filter="${f.id}" class="filter-link inline-flex min-h-[40px] items-center pb-1 transition-colors ${state.filter === f.id ? 'border-b border-rose-deep text-ink font-medium' : 'text-muted hover:text-ink'}">
+                    ${f.lbl}
+                  </button>`).join('')}
+              </div>
+            </div>
+
+            ${filtered.length === 0 ? `
+              <div class="flex flex-col items-center justify-center py-20 text-center">
+                <img src="${CUPID_IMG}" alt="Cupid waiting for letters" class="sculpture-blend w-36 h-auto mb-4" />
+                <p class="font-serif text-2xl text-ink">${t().emptyLetters}</p>
+                <p class="mt-2 max-w-xs text-sm text-muted">${t().emptySub}</p>
+                <a href="#/heart/${encodeURIComponent(heart.slug)}/write" class="mt-6 text-xs text-rose-deep underline underline-offset-4 hover:opacity-80">Write a test letter</a>
+              </div>
+            ` : `
+              <div class="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                ${filtered.map((l) => `
+                  <button type="button" data-open-id="${l.id}" class="envelope-open-btn envelope-card flex flex-col justify-between rounded-sm p-6 text-left min-h-[195px]">
+                    <div>
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] uppercase tracking-[0.12em] text-muted">${fmtShort(l.createdAt)}</span>
+                        <span class="flex items-center gap-1.5 text-[11px] ${l.isRead ? 'text-muted' : 'text-rose-deep font-medium'}">
+                          <span class="h-2 w-2 rounded-full ${l.isRead ? 'bg-transparent border border-[#CFC7BC]' : 'bg-rose-deep'}"></span>
+                          ${l.isRead ? 'Read' : 'New'}
+                        </span>
+                      </div>
+                      <h3 class="mt-4 font-serif text-2xl font-normal leading-snug text-ink line-clamp-2">${esc(l.subject)}</h3>
+                      <p class="mt-2 text-xs leading-relaxed text-muted line-clamp-2">${esc(l.message)}</p>
+                    </div>
+                    <div class="mt-6 flex items-center justify-between border-t border-[#F0EAE2] pt-3.5">
+                      <span class="text-xs font-medium text-ink">${l.isAnonymous ? 'Anonymous' : esc(l.senderName)}</span>
+                      <span class="text-[11px] text-muted">Open</span>
+                    </div>
+                  </button>`).join('')}
+              </div>
+            `}
+          </section>`;
+        }
+
+        function renderWrite(slug) {
+          const heart = getHeartBySlug(slug) || getActiveHeart();
+          if (state.writeDraft.slug !== heart.slug) {
+            state.writeDraft = { slug: heart.slug, senderName: '', isAnonymous: false, subject: '', message: '', error: '', sent: false };
+          }
+          const d = state.writeDraft;
+
+          if (d.sent) {
+            return `<section class="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center px-6 py-16 text-center animate-fade">
+              <img src="${CUPID_IMG}" alt="Cupid holding your delivered letter" class="sculpture-blend w-40 h-auto mb-4" />
+              <h1 class="font-serif text-3xl font-normal text-ink sm:text-4xl">${t().sentTitle}</h1>
+              <p class="mt-3 text-sm leading-relaxed text-muted">${t().sentSub(esc(heart.ownerName))}</p>
+              <div class="mt-8 flex flex-wrap items-center justify-center gap-5 text-xs">
+                <a href="#/heart/${encodeURIComponent(heart.slug)}" class="rounded-full bg-rose-deep px-7 py-3 text-sm font-medium text-white hover:bg-rose-hover transition">${t().backToHeart}</a>
+                <a href="#/letters" class="text-muted underline underline-offset-4 hover:text-ink">${t().myLetters}</a>
+              </div>
+            </section>`;
+          }
+
+          return `<section class="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-12 animate-fade">
+            <a href="#/heart/${encodeURIComponent(heart.slug)}" class="mb-8 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink transition-colors">
+              <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i> ${esc(heart.title)}
+            </a>
+
+            <div class="stationery-sheet rounded-sm border border-hairline p-5 sm:p-10 md:p-12">
+              <p class="text-[11px] uppercase tracking-[0.16em] text-muted">To ${esc(heart.ownerName)}</p>
+              <h1 class="mt-2 font-serif text-3xl font-normal text-ink sm:text-4xl">${t().writeBtn}</h1>
+
+              <form id="write-form" class="mt-9 space-y-7" novalidate>
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                  <div class="flex-1">
+                    <label for="w-sender" class="block text-[11px] uppercase tracking-[0.14em] text-muted">From</label>
+                    <input id="w-sender" type="text" ${d.isAnonymous ? 'disabled' : ''} value="${d.isAnonymous ? 'Anonymous' : esc(d.senderName)}" placeholder="Your name" class="editorial-input disabled:text-muted" />
+                  </div>
+                  <label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 text-xs text-muted select-none">
+                    <input id="w-anon" type="checkbox" ${d.isAnonymous ? 'checked' : ''} class="h-3.5 w-3.5 accent-[#B85C70]" />
+                    ${t().anonymousOpt}
+                  </label>
+                </div>
+
+                <div>
+                  <label for="w-subject" class="block text-[11px] uppercase tracking-[0.14em] text-muted">Subject</label>
+                  <input id="w-subject" type="text" maxlength="80" value="${esc(d.subject)}" placeholder="A short title for your note" class="editorial-input" />
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between">
+                    <label for="w-msg" class="block text-[11px] uppercase tracking-[0.14em] text-muted">Message</label>
+                    <span id="w-count" class="text-[11px] text-muted">${d.message.length} / 1000</span>
+                  </div>
+                  <textarea id="w-msg" rows="7" maxlength="1000" placeholder="Write quietly from the heart..." class="editorial-input resize-y leading-relaxed">${esc(d.message)}</textarea>
+                </div>
+
+                ${d.error ? `<p class="text-xs text-rose-deep">${esc(d.error)}</p>` : ''}
+
+                <div class="pt-2">
+                  <button type="submit" class="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-full bg-rose-deep px-8 py-3.5 text-sm font-medium text-white transition hover:bg-rose-hover">
+                    ${t().sendBtn}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>`;
+        }
+
+        // ---- Modals ----
+        function renderModals() {
+          const root = document.getElementById('modal-root');
+          let html = '';
+          const heart = getActiveHeart();
+
+          // Physical Letter Reading View
+          if (state.readingLetterId) {
+            const l = letters.find((x) => x.id === state.readingLetterId);
+            if (l) {
+              html += `<div id="modal-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-[2px]">
+                <article class="stationery-sheet animate-fade relative w-full max-w-xl max-h-[88dvh] overflow-y-auto rounded-sm border border-hairline p-6 sm:p-12" onclick="event.stopPropagation()">
+                  <button id="modal-close" type="button" aria-label="Close letter" class="absolute right-3 top-3 sm:right-5 sm:top-5 inline-flex h-11 w-11 items-center justify-center rounded-full text-muted hover:text-ink"><i data-lucide="x" class="h-4 w-4"></i></button>
+                  <p class="text-[11px] uppercase tracking-[0.16em] text-muted">${fmtDate(l.createdAt)}</p>
+                  <h2 class="mt-3 font-serif text-3xl font-normal text-ink sm:text-4xl">${esc(l.subject)}</h2>
+                  <div class="my-6 h-px w-12 bg-rose-soft"></div>
+                  <p class="whitespace-pre-wrap font-serif text-[18px] sm:text-[20px] leading-[1.68] text-ink/90 break-words">${esc(l.message)}</p>
+                  <p class="mt-9 font-serif text-xl italic text-ink">— ${l.isAnonymous ? 'Anonymous' : esc(l.senderName)}</p>
+                  <div class="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#EFE9E1] pt-5 text-xs text-muted">
+                    <div class="flex items-center gap-5">
+                      <button id="ltr-toggle-read" type="button" class="hover:text-ink underline underline-offset-4 decoration-[#DCD5CC]">${l.isRead ? 'Mark as unread' : 'Mark as read'}</button>
+                      <button id="ltr-ask-del" type="button" class="hover:text-rose-deep underline underline-offset-4 decoration-[#DCD5CC]">Delete</button>
+                    </div>
+                    <button id="ltr-done" type="button" class="text-ink font-medium hover:opacity-70">Close</button>
+                  </div>
+                </article>
+              </div>`;
+            }
+          } else if (state.confirmDeleteId) {
+            html += `<div id="modal-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-[2px]">
+              <div class="w-full max-w-sm rounded-sm border border-hairline bg-ivory p-7 text-center shadow-xl animate-fade" onclick="event.stopPropagation()">
+                <h3 class="font-serif text-2xl text-ink">Remove this letter?</h3>
+                <p class="mt-2 text-xs text-muted">This note will be permanently deleted from your heart.</p>
+                <div class="mt-6 flex items-center justify-center gap-4">
+                  <button id="del-cancel" type="button" class="text-xs text-muted hover:text-ink">Cancel</button>
+                  <button id="del-confirm" type="button" class="rounded-full bg-rose-deep px-5 py-2 text-xs font-medium text-white hover:bg-rose-hover">Delete</button>
+                </div>
+              </div>
+            </div>`;
+          } else if (state.modal === 'code') {
+            html += `<div id="modal-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-[2px]">
+              <div class="w-full max-w-sm rounded-sm border border-hairline bg-ivory p-8 shadow-xl animate-fade" onclick="event.stopPropagation()">
+                <button id="modal-close" type="button" class="float-right text-muted hover:text-ink"><i data-lucide="x" class="h-4 w-4"></i></button>
+                <h3 class="font-serif text-3xl text-ink">Open your heart</h3>
+                <p class="mt-2 text-xs text-muted">Enter your 6-character access code (try <span class="font-medium text-ink">MAYA26</span>).</p>
+                <form id="code-form" class="mt-6 space-y-5">
+                  <input id="code-input" type="text" placeholder="MAYA26" class="editorial-input uppercase tracking-[0.2em]" />
+                  <p id="code-err" class="hidden text-xs text-rose-deep"></p>
+                  <button type="submit" class="w-full rounded-full bg-rose-deep py-3 text-sm font-medium text-white hover:bg-rose-hover">Open heart</button>
+                </form>
+              </div>
+            </div>`;
+          } else if (state.modal === 'mycode') {
+            html += `<div id="modal-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-[2px]">
+              <div class="w-full max-w-sm rounded-sm border border-hairline bg-ivory p-8 text-center shadow-xl animate-fade" onclick="event.stopPropagation()">
+                <button id="modal-close" type="button" class="float-right text-muted hover:text-ink"><i data-lucide="x" class="h-4 w-4"></i></button>
+                <p class="text-[11px] uppercase tracking-[0.16em] text-muted">Access Code</p>
+                <p class="mt-4 font-serif text-5xl tracking-[0.12em] text-ink">${esc(heart.accessCode)}</p>
+                <p class="mt-3 text-xs text-muted">Save this code to reopen ${esc(heart.title)} anytime.</p>
+                <button id="copy-code-btn" type="button" class="mt-6 rounded-full bg-rose-deep px-6 py-2.5 text-xs font-medium text-white hover:bg-rose-hover">Copy code</button>
+              </div>
+            </div>`;
+          } else if (state.modal === 'customize') {
+            html += `<div id="modal-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-[2px]">
+              <div class="w-full max-w-md rounded-sm border border-hairline bg-ivory p-8 shadow-xl animate-fade" onclick="event.stopPropagation()">
+                <button id="modal-close" type="button" class="float-right text-muted hover:text-ink"><i data-lucide="x" class="h-4 w-4"></i></button>
+                <h3 class="font-serif text-3xl text-ink">Customize heart</h3>
+                <form id="cust-form" class="mt-6 space-y-5">
+                  <div>
+                    <label class="block text-[11px] uppercase tracking-[0.14em] text-muted">Display Name</label>
+                    <input id="cust-owner" type="text" maxlength="40" value="${esc(heart.ownerName)}" class="editorial-input" />
+                    <p id="cust-auto-title" class="mt-2 text-xs text-muted">Heart title: <span class="font-medium text-ink">${esc(formatHeartTitle(heart.ownerName))}</span></p>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] uppercase tracking-[0.14em] text-muted">Short Invitation</label>
+                    <textarea id="cust-desc" rows="2" maxlength="200" placeholder="I'm here to confess something..." class="editorial-input resize-none">${esc(heart.description)}</textarea>
+                  </div>
+                  <div>
+                    <span class="block text-[11px] uppercase tracking-[0.14em] text-muted mb-2.5">Heart Color</span>
+                    <div class="flex flex-wrap gap-2">
+                      ${GLAZES.map((g) => `<button type="button" data-cglaze="${g.id}" class="cust-glaze-btn inline-flex min-h-[40px] items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition-all ${heart.glazeId === g.id ? 'border-ink bg-white text-ink font-medium shadow-sm' : 'border-hairline text-muted hover:border-[#CFC7BC]'}"><span class="h-3.5 w-3.5 rounded-full border border-black/10" style="background:${g.swatch}"></span>${g.name}</button>`).join('')}
+                    </div>
+                  </div>
+                  <button type="submit" class="w-full min-h-[46px] rounded-full bg-rose-deep py-3 text-sm font-medium text-white hover:bg-rose-hover">Save changes</button>
+                </form>
+              </div>
+            </div>`;
+          } else if (state.modal === 'help' || state.modal === 'about') {
+            html += `<div id="modal-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-[2px]">
+              <div class="w-full max-w-sm rounded-sm border border-hairline bg-ivory p-8 shadow-xl animate-fade" onclick="event.stopPropagation()">
+                <button id="modal-close" type="button" class="float-right text-muted hover:text-ink"><i data-lucide="x" class="h-4 w-4"></i></button>
+                <h3 class="font-serif text-3xl text-ink">${state.modal === 'about' ? 'About amor' : 'How it works'}</h3>
+                <p class="mt-3 text-sm leading-relaxed text-muted">
+                  ${state.modal === 'about'
+                    ? 'amor is a quiet digital keepsake for Valentine’s Day correspondence—designed so the people and their notes stay at the center.'
+                    : 'Create a heart, share its link with friends or family, and open the letters you receive inside your personal collection. In this preview, everything saves locally in your browser.'}
+                </p>
+                <button id="modal-ok" type="button" class="mt-6 rounded-full border border-hairline bg-white px-5 py-2 text-xs text-ink hover:border-[#CFC7BC]">Close</button>
+              </div>
+            </div>`;
+          }
+
+          root.innerHTML = html;
+          if (window.lucide) lucide.createIcons({ nodes: [root] });
+
+          const closeAll = () => { state.modal = null; state.readingLetterId = null; state.confirmDeleteId = null; renderModals(); };
+          document.getElementById('modal-bg')?.addEventListener('click', closeAll);
+          document.getElementById('modal-close')?.addEventListener('click', closeAll);
+          document.getElementById('modal-ok')?.addEventListener('click', closeAll);
+          document.getElementById('ltr-done')?.addEventListener('click', closeAll);
+
+          document.getElementById('ltr-toggle-read')?.addEventListener('click', () => {
+            letters = letters.map((x) => x.id === state.readingLetterId ? { ...x, isRead: !x.isRead } : x);
+            sSet('letters', letters); render();
+          });
+          document.getElementById('ltr-ask-del')?.addEventListener('click', () => {
+            state.confirmDeleteId = state.readingLetterId; state.readingLetterId = null; renderModals();
+          });
+          document.getElementById('del-cancel')?.addEventListener('click', closeAll);
+          document.getElementById('del-confirm')?.addEventListener('click', () => {
+            letters = letters.filter((x) => x.id !== state.confirmDeleteId);
+            sSet('letters', letters); state.confirmDeleteId = null;
+            toast('Letter removed.'); render();
+          });
+
+          document.getElementById('code-form')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = (document.getElementById('code-input').value || '').trim().toUpperCase();
+            const found = hearts.find((h) => h.accessCode.toUpperCase() === val || h.slug.toUpperCase() === val);
+            if (!found) {
+              const er = document.getElementById('code-err');
+              er.textContent = 'No heart matched that code. Try MAYA26.'; er.classList.remove('hidden'); return;
+            }
+            activeHeartId = found.id; sSet('active_heart_id', activeHeartId);
+            state.modal = null; state.viewAsVisitor = false;
+            playChime(587.33);
+            window.location.hash = `#/heart/${encodeURIComponent(found.slug)}`;
+          });
+
+          document.getElementById('copy-code-btn')?.addEventListener('click', async () => {
+            await copyText(heart.accessCode);
+            playChime(659.25); toast('Access code copied.');
+          });
+
+          document.querySelectorAll('.cust-glaze-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              hearts = hearts.map((h) => h.id === heart.id ? { ...h, glazeId: btn.dataset.cglaze } : h);
+              sSet('hearts', hearts); render();
+            });
+          });
+          document.getElementById('cust-owner')?.addEventListener('input', (e) => {
+            const hint = document.querySelector('#cust-auto-title span');
+            if (hint) hint.textContent = formatHeartTitle(e.target.value || heart.ownerName);
+          });
+          document.getElementById('cust-form')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const no = (document.getElementById('cust-owner').value || '').trim() || heart.ownerName;
+            const nd = document.getElementById('cust-desc').value.trim();
+            hearts = hearts.map((h) => h.id === heart.id ? { ...h, ownerName: no, title: formatHeartTitle(no), description: nd } : h);
+            sSet('hearts', hearts); state.modal = null;
+            toast('Changes saved.'); render();
+          });
+        }
+
+        function bindRoute(route) {
+          if (route.name === 'home') {
+            document.getElementById('open-code-btn')?.addEventListener('click', () => { state.modal = 'code'; renderModals(); });
+          }
+
+          if (route.name === 'create') {
+            const d = state.createDraft;
+            document.getElementById('c-owner')?.addEventListener('input', (e) => {
+              d.ownerName = e.target.value;
+              const autoT = formatHeartTitle(d.ownerName);
+              const el = document.getElementById('create-prev-owner');
+              if (el) el.textContent = d.ownerName.trim() || 'Your Name';
+              const pt = document.getElementById('create-prev-title');
+              if (pt) pt.textContent = autoT;
+              const hint = document.querySelector('#c-auto-title-hint span');
+              if (hint) hint.textContent = autoT;
+            });
+            document.getElementById('c-desc')?.addEventListener('input', (e) => { d.description = e.target.value; });
+            document.querySelectorAll('.glaze-btn').forEach((b) => b.addEventListener('click', () => { d.glazeId = b.dataset.glaze; render(); }));
+            document.getElementById('create-form')?.addEventListener('submit', (e) => {
+              e.preventDefault();
+              if (!d.ownerName.trim()) { d.error = 'Please enter your display name.'; render(); return; }
+              const autoTitle = formatHeartTitle(d.ownerName);
+              const nh = {
+                id: `heart-${Date.now()}`,
+                slug: genSlug(d.ownerName, autoTitle),
+                accessCode: genCode(d.ownerName),
+                ownerName: d.ownerName.trim(),
+                title: autoTitle,
+                description: d.description.trim() || "I'm here to confess something...",
+                glazeId: d.glazeId,
+                createdAt: new Date().toISOString(),
+              };
+              hearts = [nh, ...hearts]; activeHeartId = nh.id;
+              sSet('hearts', hearts); sSet('active_heart_id', activeHeartId);
+              state.createDraft = { ownerName: '', title: '', description: '', glazeId: 'dusty-rose', error: '' };
+              state.viewAsVisitor = false;
+              state.modal = 'mycode';
+              playAccessCodeChime();
+              window.location.hash = `#/heart/${encodeURIComponent(nh.slug)}`;
+            });
+          }
+
+          if (route.name === 'heart') {
+            document.getElementById('share-heart-btn')?.addEventListener('click', async (e) => {
+              const ok = await copyText(e.currentTarget.dataset.url);
+              playChime(659.25);
+              toast(ok ? 'Heart link copied to clipboard.' : 'Copy the link from your address bar.');
+            });
+            document.getElementById('show-my-code-btn')?.addEventListener('click', () => { state.modal = 'mycode'; playAccessCodeChime(); renderModals(); });
+            document.getElementById('open-customize-btn')?.addEventListener('click', () => { state.modal = 'customize'; renderModals(); });
+            document.getElementById('toggle-visitor-btn')?.addEventListener('click', () => { state.viewAsVisitor = !state.viewAsVisitor; render(); });
+          }
+
+          if (route.name === 'letters') {
+            document.querySelectorAll('.filter-link').forEach((b) => b.addEventListener('click', () => { state.filter = b.dataset.filter; render(); }));
+            document.querySelectorAll('.envelope-open-btn').forEach((b) => b.addEventListener('click', () => {
+              const id = b.dataset.openId;
+              letters = letters.map((x) => x.id === id ? { ...x, isRead: true } : x);
+              sSet('letters', letters); state.readingLetterId = id;
+              playChime(493.88);
+              render();
+            }));
+          }
+
+          if (route.name === 'write') {
+            const d = state.writeDraft;
+            const heart = getHeartBySlug(route.slug) || getActiveHeart();
+            document.getElementById('w-sender')?.addEventListener('input', (e) => { d.senderName = e.target.value; });
+            document.getElementById('w-anon')?.addEventListener('change', (e) => { d.isAnonymous = e.target.checked; render(); });
+            document.getElementById('w-subject')?.addEventListener('input', (e) => { d.subject = e.target.value; });
+            document.getElementById('w-msg')?.addEventListener('input', (e) => {
+              d.message = e.target.value;
+              const c = document.getElementById('w-count');
+              if (c) c.textContent = `${d.message.length} / 1000`;
+            });
+            document.getElementById('write-form')?.addEventListener('submit', (e) => {
+              e.preventDefault();
+              if (!d.isAnonymous && !d.senderName.trim()) { d.error = 'Please enter your name or choose to send anonymously.'; render(); return; }
+              if (!d.subject.trim() || d.message.trim().length < 3) { d.error = 'Please add a subject and a short message.'; render(); return; }
+              const nl = {
+                id: `ltr-${Date.now()}`,
+                heartId: heart.id,
+                senderName: d.isAnonymous ? 'Anonymous' : d.senderName.trim(),
+                isAnonymous: d.isAnonymous,
+                subject: d.subject.trim(),
+                message: d.message.trim(),
+                createdAt: new Date().toISOString(),
+                isRead: false,
+              };
+              letters = [nl, ...letters]; sSet('letters', letters);
+              d.sent = true; d.error = '';
+              playChime(659.25);
+              render();
+            });
+          }
+        }
+
+        function render() {
+          const route = parseRoute();
+          updateHeaderControls();
+          const app = document.getElementById('app');
+          if (route.name === 'create') app.innerHTML = renderCreate();
+          else if (route.name === 'heart') app.innerHTML = renderHeartPage(route.slug);
+          else if (route.name === 'letters') app.innerHTML = renderLetters();
+          else if (route.name === 'write') app.innerHTML = renderWrite(route.slug);
+          else app.innerHTML = renderHome();
+          if (window.lucide) lucide.createIcons();
+          bindRoute(route);
+          renderModals();
+        }
+
+        // Global utility controls
+        document.getElementById('util-help').addEventListener('click', () => { state.modal = 'help'; renderModals(); });
+        document.getElementById('footer-help').addEventListener('click', () => { state.modal = 'help'; renderModals(); });
+        document.getElementById('footer-about').addEventListener('click', () => { state.modal = 'about'; renderModals(); });
+        document.getElementById('util-lang').addEventListener('click', () => {
+          state.lang = state.lang === 'EN' ? 'FIL' : 'EN';
+          sSet('lang', state.lang);
+          render();
+        });
+        document.getElementById('util-sound').addEventListener('click', () => {
+          state.soundOn = !state.soundOn;
+          sSet('sound', state.soundOn);
+          if (state.soundOn) playChime(523.25);
+          updateHeaderControls();
+          if (window.lucide) lucide.createIcons();
+        });
+
+        window.addEventListener('hashchange', () => { window.scrollTo(0, 0); render(); });
+        render();
+      })();
+    </script>
+  </body>
+</html>
