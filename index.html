@@ -630,9 +630,7 @@ async function callEdgeFunction(functionName, payload) {
           </section>`;
         }
 
-        function renderLetters() {
-          const heart = getActiveHeart();
-          const all = getHeartLetters(heart.id);
+        function renderLetters(heart, all) {
           const unread = all.filter((l) => !l.isRead).length;
           const filtered = state.filter === 'unread' ? all.filter((l) => !l.isRead) : state.filter === 'read' ? all.filter((l) => l.isRead) : all;
 
