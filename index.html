@@ -419,7 +419,9 @@ async function callEdgeFunction(functionName, payload) {
           const p = h.split('/').filter(Boolean);
           if (!p.length) return { name: 'home' };
           if (p[0] === 'create') return { name: 'create' };
-          if (p[0] === 'letters') return { name: 'letters' };
+          if (p[0] === 'heart' && p[1] && p[2] === 'letters') {
+  return { name: 'letters', slug: p[1] };
+}
           if (p[0] === 'heart' && p[1] && p[2] === 'write') return { name: 'write', slug: p[1] };
           if (p[0] === 'heart' && p[1]) return { name: 'heart', slug: p[1] };
           return { name: 'home' };
