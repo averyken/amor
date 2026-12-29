@@ -387,6 +387,35 @@ async function callEdgeFunction(functionName, payload) {
     createdAt: h.created_at,
   };
 }
+        async function fetchOwnerLetters(publicId) {
+  const sessionToken = sessionStorage.getItem(
+    `amor_owner_session_${publicId}`
+  );
+
+  if (!sessionToken) {
+    throw new Error('Owner session not found. Please verify your access code again.');
+  }
+
+  const result = await callEdgeFunction('get-owner-letters', {
+    public_id: publicId,
+    owner_session_token: sessionToken,
+  });
+
+  if (!result.success || !Array.isArray(result.letters)) {
+    throw new Error(result.error || 'Could not load your letters.');
+  }
+
+  return result.letters.map((letter) => ({
+    id: letter.id,
+    heartId: publicId,
+    senderName: letter.sender_name,
+    isAnonymous: letter.sender_name === 'Anonymous',
+    subject: letter.subject,
+    message: letter.message,
+    createdAt: letter.submitted_at,
+    isRead: false,
+  }));
+}
         const getHeartLetters = (hid) => letters.filter((l) => l.heartId === hid).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
         const fmtDate = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }); } catch { return 'Recent'; } };
         const fmtShort = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch { return ''; } };
