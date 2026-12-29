@@ -851,19 +851,71 @@ async function callEdgeFunction(functionName, payload) {
             toast('Letter removed.'); render();
           });
 
-          document.getElementById('code-form')?.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const val = (document.getElementById('code-input').value || '').trim().toUpperCase();
-            const found = hearts.find((h) => h.accessCode.toUpperCase() === val || h.slug.toUpperCase() === val);
-            if (!found) {
-              const er = document.getElementById('code-err');
-              er.textContent = 'No heart matched that code. Try MAYA26.'; er.classList.remove('hidden'); return;
-            }
-            activeHeartId = found.id; sSet('active_heart_id', activeHeartId);
-            state.modal = null; state.viewAsVisitor = false;
-            playChime(587.33);
-            window.location.hash = `#/heart/${encodeURIComponent(found.slug)}`;
-          });
+          document.getElementById('code-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const rawHeartId = document.getElementById('heart-id-input').value.trim();
+  const accessCode = document.getElementById('code-input').value.trim().toUpperCase();
+  const errorElement = document.getElementById('code-err');
+  const submitButton = e.currentTarget.querySelector('button[type="submit"]');
+
+  const uuidMatch = rawHeartId.match(
+    /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
+  );
+
+  if (!uuidMatch) {
+    errorElement.textContent = 'Please enter a valid heart link or public ID.';
+    errorElement.classList.remove('hidden');
+    return;
+  }
+
+  if (!/^[ACDEFGHJKMNPQRTUVWXY34679]{6}$/.test(accessCode)) {
+    errorElement.textContent = 'Please enter your 6-character access code.';
+    errorElement.classList.remove('hidden');
+    return;
+  }
+
+  submitButton.disabled = true;
+  submitButton.textContent = 'Verifying...';
+  errorElement.classList.add('hidden');
+
+  try {
+    const publicId = uuidMatch[0];
+
+    const result = await callEdgeFunction('verify-owner', {
+      public_id: publicId,
+      access_code: accessCode,
+    });
+
+    if (!result.success || !result.owner_session_token) {
+      throw new Error('The access code could not be verified.');
+    }
+
+    const heart = await fetchPublicHeart(publicId);
+
+    sessionStorage.setItem(
+      `amor_owner_session_${publicId}`,
+      result.owner_session_token
+    );
+
+    hearts = [heart, ...hearts.filter((h) => h.id !== publicId)];
+    activeHeartId = publicId;
+    sSet('active_heart_id', activeHeartId);
+
+    state.modal = null;
+    state.viewAsVisitor = false;
+
+    playChime(587.33);
+
+    window.location.hash = `#/heart/${encodeURIComponent(publicId)}`;
+
+  } catch (error) {
+    errorElement.textContent = error.message || 'Verification failed. Please try again.';
+    errorElement.classList.remove('hidden');
+    submitButton.disabled = false;
+    submitButton.textContent = 'Open heart';
+  }
+});
 
           document.getElementById('copy-code-btn')?.addEventListener('click', async () => {
             await copyText(heart.accessCode);
