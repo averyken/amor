@@ -567,7 +567,7 @@ async function callEdgeFunction(functionName, payload) {
                     ${isVisitor ? `
                       <button id="toggle-visitor-btn" type="button" class="underline decoration-[#D5CEC4] underline-offset-4 hover:text-ink">${t().ownerMode}</button>
                     ` : `
-                      <a href="#/letters" class="underline decoration-[#D5CEC4] underline-offset-4 hover:text-ink">${t().myLetters}</a>
+                      <a href="#/heart/${encodeURIComponent(heart.slug)}/letters" class="underline decoration-[#D5CEC4] underline-offset-4 hover:text-ink">${t().myLetters}</a>
                       <button id="show-my-code-btn" type="button" class="underline decoration-[#D5CEC4] underline-offset-4 hover:text-ink">${t().accessCode}</button>
                       <button id="toggle-visitor-btn" type="button" class="underline decoration-[#D5CEC4] underline-offset-4 hover:text-ink">${t().visitorMode}</button>
                     `}
