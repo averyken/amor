@@ -764,20 +764,21 @@ async function callEdgeFunction(functionName, payload) {
                 </div>
               </div>
             </div>`;
-          } else if (state.modal === 'code') {
-            html += `<div id="modal-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-[2px]">
-              <div class="w-full max-w-sm rounded-sm border border-hairline bg-ivory p-8 shadow-xl animate-fade" onclick="event.stopPropagation()">
-                <button id="modal-close" type="button" class="float-right text-muted hover:text-ink"><i data-lucide="x" class="h-4 w-4"></i></button>
-                <h3 class="font-serif text-3xl text-ink">Open your heart</h3>
-                <p class="mt-2 text-xs text-muted">Enter your 6-character access code (try <span class="font-medium text-ink">MAYA26</span>).</p>
-                <form id="code-form" class="mt-6 space-y-5">
-                  <input id="code-input" type="text" placeholder="MAYA26" class="editorial-input uppercase tracking-[0.2em]" />
-                  <p id="code-err" class="hidden text-xs text-rose-deep"></p>
-                  <button type="submit" class="w-full rounded-full bg-rose-deep py-3 text-sm font-medium text-white hover:bg-rose-hover">Open heart</button>
-                </form>
-              </div>
-            </div>`;
-          } else if (state.modal === 'mycode') {
+        } else if (state.modal === 'code') {
+  html += `<div id="modal-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-[2px]">
+    <div class="w-full max-w-sm rounded-sm border border-hairline bg-ivory p-8 shadow-xl animate-fade" onclick="event.stopPropagation()">
+      <button id="modal-close" type="button" class="float-right text-muted hover:text-ink"><i data-lucide="x" class="h-4 w-4"></i></button>
+      <h3 class="font-serif text-3xl text-ink">Open your heart</h3>
+      <p class="mt-2 text-xs text-muted">Enter your heart link or public ID and your access code.</p>
+      <form id="code-form" class="mt-6 space-y-5">
+        <input id="heart-id-input" type="text" placeholder="Heart link or public ID" class="editorial-input" required />
+        <input id="code-input" type="text" maxlength="6" placeholder="6-character access code" class="editorial-input uppercase tracking-[0.2em]" required />
+        <p id="code-err" class="hidden text-xs text-rose-deep"></p>
+        <button type="submit" class="w-full rounded-full bg-rose-deep py-3 text-sm font-medium text-white hover:bg-rose-hover">Open heart</button>
+      </form>
+    </div>
+  </div>`;
+            else if (state.modal === 'mycode') {
             html += `<div id="modal-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-[2px]">
               <div class="w-full max-w-sm rounded-sm border border-hairline bg-ivory p-8 text-center shadow-xl animate-fade" onclick="event.stopPropagation()">
                 <button id="modal-close" type="button" class="float-right text-muted hover:text-ink"><i data-lucide="x" class="h-4 w-4"></i></button>
