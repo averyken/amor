@@ -366,6 +366,27 @@ async function callEdgeFunction(functionName, payload) {
         const getGlaze = (id) => GLAZES.find((g) => g.id === id) || GLAZES[0];
         const getActiveHeart = () => hearts.find((h) => h.id === activeHeartId) || hearts[0];
         const getHeartBySlug = (slug) => hearts.find((h) => h.slug === decodeURIComponent(slug || '')) || null;
+        async function fetchPublicHeart(publicId) {
+  const result = await callEdgeFunction('get-public-heart', {
+    public_id: publicId,
+  });
+
+  if (!result.success || !result.heart) {
+    throw new Error('This heart could not be found or is no longer available.');
+  }
+
+  const h = result.heart;
+
+  return {
+    id: h.public_id,
+    slug: h.public_id,
+    ownerName: h.owner_name,
+    title: h.heart_title,
+    description: h.description,
+    glazeId: h.glaze_id,
+    createdAt: h.created_at,
+  };
+}
         const getHeartLetters = (hid) => letters.filter((l) => l.heartId === hid).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
         const fmtDate = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }); } catch { return 'Recent'; } };
         const fmtShort = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch { return ''; } };
