@@ -762,7 +762,9 @@ async function callEdgeFunction(functionName, payload) {
 
           // Physical Letter Reading View
           if (state.readingLetterId) {
-            const l = letters.find((x) => x.id === state.readingLetterId);
+            const l = (state.ownerLetters || []).find(
+  (x) => x.id === state.readingLetterId
+);
             if (l) {
               html += `<div id="modal-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-[2px]">
                 <article class="stationery-sheet animate-fade relative w-full max-w-xl max-h-[88dvh] overflow-y-auto rounded-sm border border-hairline p-6 sm:p-12" onclick="event.stopPropagation()">
