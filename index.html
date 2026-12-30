@@ -654,8 +654,7 @@ async function callEdgeFunction(functionName, payload) {
           </section>`;
         }
 
-        function renderWrite(slug) {
-          const heart = getHeartBySlug(slug) || getActiveHeart();
+        function renderWrite(heart) {
           if (state.writeDraft.slug !== heart.slug) {
             state.writeDraft = { slug: heart.slug, senderName: '', isAnonymous: false, subject: '', message: '', error: '', sent: false };
           }
@@ -1115,7 +1114,7 @@ document.getElementById('c-desc')?.addEventListener('input', (e) => {
 
           if (route.name === 'write') {
             const d = state.writeDraft;
-            const heart = getHeartBySlug(route.slug) || getActiveHeart();
+            const heart = getHeartBySlug(route.slug);
             document.getElementById('w-sender')?.addEventListener('input', (e) => { d.senderName = e.target.value; });
             document.getElementById('w-anon')?.addEventListener('change', (e) => { d.isAnonymous = e.target.checked; render(); });
             document.getElementById('w-subject')?.addEventListener('input', (e) => { d.subject = e.target.value; });
@@ -1215,10 +1214,17 @@ document.getElementById('c-desc')?.addEventListener('input', (e) => {
         }
         state.ownerLetters = ownerLetters;
         app.innerHTML = renderLetters(heart, ownerLetters);
-      } else if (route.name === 'heart') {
-        app.innerHTML = renderHeartPage(route.slug);
+      } else if (route.name === 'write') {
+        heart = await fetchPublicHeart(route.slug);
+        hearts = [heart, ...hearts.filter((h) => h.id !== heart.id)];
+        app.innerHTML = renderWrite(heart);
       } else {
-        app.innerHTML = renderWrite(route.slug);
+        if (!heart) {
+          heart = await fetchPublicHeart(route.slug);
+          hearts = [heart, ...hearts.filter((h) => h.id !== heart.id)];
+        }
+
+        app.innerHTML = renderHeartPage(route.slug);
       }
     } catch (error) {
       app.innerHTML = `
