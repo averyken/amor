@@ -879,6 +879,55 @@ async function callEdgeFunction(functionName, payload) {
   state.modal = 'report';
   renderModals();
 });
+          document.getElementById('report-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const submitButton = e.currentTarget.querySelector('button[type="submit"]');
+  const errorElement = document.getElementById('report-error');
+  const route = parseRoute();
+  const publicId = route.slug;
+  const sessionToken = sessionStorage.getItem(
+    `amor_owner_session_${publicId}`
+  );
+
+  const reason = document.getElementById('report-reason').value;
+  const details = document.getElementById('report-details').value.trim();
+
+  if (!state.reportingLetterId || !sessionToken) {
+    errorElement.textContent = 'Your owner session could not be found. Please verify your access code again.';
+    errorElement.classList.remove('hidden');
+    return;
+  }
+
+  submitButton.disabled = true;
+  submitButton.textContent = 'Submitting...';
+  errorElement.classList.add('hidden');
+
+  try {
+    const result = await callEdgeFunction('report-letter', {
+      public_id: publicId,
+      owner_session_token: sessionToken,
+      letter_id: state.reportingLetterId,
+      reason,
+      details,
+    });
+
+    if (!result.success) {
+      throw new Error(result.error || 'The report could not be submitted.');
+    }
+
+    state.reportingLetterId = null;
+    state.modal = null;
+    renderModals();
+    toast('Report submitted. Thank you for letting us know.');
+
+  } catch (error) {
+    errorElement.textContent = error.message || 'Something went wrong. Please try again.';
+    errorElement.classList.remove('hidden');
+    submitButton.disabled = false;
+    submitButton.textContent = 'Submit report';
+  }
+});
 
           document.getElementById('code-form')?.addEventListener('submit', async (e) => {
   e.preventDefault();
