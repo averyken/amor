@@ -1103,7 +1103,19 @@ document.getElementById('create-form')?.addEventListener('submit', async (e) => 
     render();
   }
 });
-            document.getElementById('c-desc')?.addEventListener('input', (e) => { d.description = e.target.value; });
+document.getElementById('c-owner')?.addEventListener('input', (e) => {
+  d.ownerName = e.target.value;
+
+  const titleHint = document.getElementById('c-auto-title-hint');
+
+  if (titleHint) {
+    titleHint.innerHTML = `Heart title: <span class="font-medium text-ink">${esc(formatHeartTitle(d.ownerName))}</span>`;
+  }
+});
+
+document.getElementById('c-desc')?.addEventListener('input', (e) => {
+  d.description = e.target.value;
+});
             document.querySelectorAll('.glaze-btn').forEach((b) => b.addEventListener('click', () => { d.glazeId = b.dataset.glaze; render(); }));
           
           }
