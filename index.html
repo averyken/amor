@@ -660,10 +660,6 @@ async function callEdgeFunction(functionName, payload) {
                     <div>
                       <div class="flex items-center justify-between gap-2">
                         <span class="text-[11px] uppercase tracking-[0.12em] text-muted">${fmtShort(l.createdAt)}</span>
-                        <span class="flex items-center gap-1.5 text-[11px] ${l.isRead ? 'text-muted' : 'text-rose-deep font-medium'}">
-                          <span class="h-2 w-2 rounded-full ${l.isRead ? 'bg-transparent border border-[#CFC7BC]' : 'bg-rose-deep'}"></span>
-                          ${l.isRead ? 'Read' : 'New'}
-                        </span>
                       </div>
                       <h3 class="mt-4 font-serif text-2xl font-normal leading-snug text-ink line-clamp-2">${esc(l.subject)}</h3>
                       <p class="mt-2 text-xs leading-relaxed text-muted line-clamp-2">${esc(l.message)}</p>
