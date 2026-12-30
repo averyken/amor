@@ -72,6 +72,29 @@
         to { opacity: 1; transform: translateY(0); }
       }
       .animate-fade { animation: gentleFade 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      @keyframes floatingHeartConfetti {
+        0% { opacity: 0; transform: translate(-50%, -50%) scale(0.45) rotate(0deg); }
+        12% { opacity: 1; }
+        100% {
+          opacity: 0;
+          transform: translate(calc(-50% + var(--heart-x)), calc(-50% + var(--heart-y))) scale(1) rotate(var(--heart-rotation));
+        }
+      }
+      .heart-confetti-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .heart-confetti-piece {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        line-height: 1;
+        animation: floatingHeartConfetti var(--heart-duration) cubic-bezier(0.16, 0.75, 0.35, 1) var(--heart-delay) both;
+        will-change: transform, opacity;
+      }
       .envelope-card {
         background-color: #FFFEFB;
         border: 1px solid #E6E0D8;
@@ -108,9 +131,14 @@
     <!-- Minimal Header -->
     <header class="sticky top-0 z-30 bg-ivory/90 backdrop-blur-sm">
       <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-8 lg:px-10">
-        <a href="#/" class="inline-flex min-h-[44px] items-center font-serif text-[1.45rem] sm:text-2xl italic font-medium tracking-tight text-ink transition-opacity hover:opacity-75">
-          amor
-        </a>
+        <div class="flex items-center gap-5">
+          <a href="#/" class="inline-flex min-h-[44px] items-center font-serif text-[1.45rem] sm:text-2xl italic font-medium tracking-tight text-ink transition-opacity hover:opacity-75">
+            amor
+          </a>
+          <a id="my-heart-link" href="#/create" class="hidden inline-flex min-h-[44px] items-center text-xs text-muted underline decoration-[#D5CEC4] underline-offset-4 transition-colors hover:text-ink">
+            My Heart
+          </a>
+        </div>
         <div class="flex items-center gap-1 sm:gap-2 text-muted">
           <button id="util-help" type="button" title="Help" aria-label="Help" class="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:text-ink">
             <i data-lucide="help-circle" class="h-4 w-4 stroke-[1.6]"></i>
@@ -312,6 +340,7 @@ async function callEdgeFunction(functionName, payload) {
           readingLetterId: null,
           reportingLetterId: null,
           modal: null, // 'code' | 'mycode' | 'customize' | 'help' | 'about' | 'create-heart-invite'
+          heartConfettiPending: false,
           createDraft: { ownerName: '', title: '', description: '', glazeId: 'dusty-rose', error: '' },
           writeDraft: { slug: null, senderName: '', isAnonymous: false, subject: '', message: '', error: '', sent: false },
         };
@@ -322,7 +351,7 @@ async function callEdgeFunction(functionName, payload) {
           if (!state.soundOn) return;
           try {
             if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = 'sine';
@@ -339,7 +368,7 @@ async function callEdgeFunction(functionName, payload) {
           if (!state.soundOn) return;
           try {
             if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
             const now = audioCtx.currentTime;
             [523.25, 659.25, 783.99].forEach((freq, i) => {
               const osc = audioCtx.createOscillator();
@@ -354,6 +383,36 @@ async function callEdgeFunction(functionName, payload) {
               osc.stop(now + i * 0.085 + 0.58);
             });
           } catch {}
+        }
+
+        function burstHeartConfetti() {
+          if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+          document.getElementById('heart-confetti-layer')?.remove();
+
+          const layer = document.createElement('div');
+          layer.id = 'heart-confetti-layer';
+          layer.className = 'heart-confetti-layer';
+          layer.setAttribute('aria-hidden', 'true');
+
+          const colors = ['#B85C70', '#D98B9A', '#EBCBD0', '#A14C5F'];
+
+          for (let i = 0; i < 16; i += 1) {
+            const heart = document.createElement('span');
+            heart.className = 'heart-confetti-piece';
+            heart.textContent = '♥';
+            heart.style.color = colors[i % colors.length];
+            heart.style.fontSize = `${12 + Math.random() * 14}px`;
+            heart.style.setProperty('--heart-x', `${Math.round((Math.random() - 0.5) * 340)}px`);
+            heart.style.setProperty('--heart-y', `-${Math.round(90 + Math.random() * 170)}px`);
+            heart.style.setProperty('--heart-rotation', `${Math.round((Math.random() - 0.5) * 100)}deg`);
+            heart.style.setProperty('--heart-duration', `${900 + Math.round(Math.random() * 350)}ms`);
+            heart.style.setProperty('--heart-delay', `${Math.round(Math.random() * 100)}ms`);
+            layer.appendChild(heart);
+          }
+
+          document.body.appendChild(layer);
+          window.setTimeout(() => layer.remove(), 1550);
         }
 
         const t = () => I18N[state.lang] || I18N.EN;
@@ -457,6 +516,19 @@ async function callEdgeFunction(functionName, payload) {
           snd.innerHTML = `<i data-lucide="${state.soundOn ? 'volume-2' : 'volume-x'}" class="h-4 w-4 stroke-[1.6]"></i>`;
           document.getElementById('footer-help').textContent = t().helpLabel;
           document.getElementById('footer-about').textContent = t().aboutLabel;
+
+          const myHeartLink = document.getElementById('my-heart-link');
+          const route = parseRoute();
+
+          if (myHeartLink) {
+            const ownedHeart = hearts.find((heart) =>
+              sessionStorage.getItem(`amor_owner_session_${heart.id}`)
+            );
+            myHeartLink.href = ownedHeart
+              ? `#/heart/${encodeURIComponent(ownedHeart.slug)}`
+              : '#/create';
+            myHeartLink.classList.toggle('hidden', route.name !== 'write');
+          }
         }
 
         // ---- Views ----
@@ -553,9 +625,8 @@ async function callEdgeFunction(functionName, payload) {
           </section>`;
         }
 
-        function renderHeartPage(slug) {
+        function renderHeartPage(slug, receivedLettersCount) {
           const heart = getHeartBySlug(slug) || getActiveHeart();
-          const list = getHeartLetters(heart.id);
           const glaze = getGlaze(heart.glazeId);
 
           return `<section class="relative mx-auto flex w-full max-w-6xl flex-1 items-center px-5 pt-4 pb-24 sm:px-8 sm:py-12 lg:px-10 animate-fade">
@@ -570,7 +641,7 @@ async function callEdgeFunction(functionName, payload) {
 
                 <div class="my-7 h-px w-full max-w-xs bg-hairline"></div>
 
-                <p class="font-serif text-2xl text-ink">${t().lettersReceived(list.length)}</p>
+                <p class="font-serif text-2xl text-ink">${t().lettersReceived(receivedLettersCount)}</p>
                 <p class="mt-2.5 max-w-sm text-sm leading-relaxed text-muted">
                   ${esc(heart.description || 'A quiet container waiting for handwritten notes and kind wishes.')}
                 </p>
@@ -850,6 +921,10 @@ async function callEdgeFunction(functionName, payload) {
 
           root.innerHTML = html;
           if (window.lucide) lucide.createIcons({ nodes: [root] });
+          if (state.heartConfettiPending) {
+            state.heartConfettiPending = false;
+            burstHeartConfetti();
+          }
 
           const closeAll = () => { state.modal = null; state.readingLetterId = null; renderModals(); };
           document.getElementById('modal-bg')?.addEventListener('click', closeAll);
@@ -1075,6 +1150,7 @@ document.getElementById('create-form')?.addEventListener('submit', async (e) => 
     state.modal = 'mycode';
 
     playAccessCodeChime();
+    burstHeartConfetti();
 
     window.location.hash =
       `#/heart/${encodeURIComponent(nh.slug)}`;
@@ -1177,8 +1253,9 @@ document.getElementById('c-desc')?.addEventListener('input', (e) => {
     d.sent = true;
     d.error = '';
     state.modal = 'create-heart-invite';
+    state.heartConfettiPending = true;
 
-    playChime(659.25);
+    playAccessCodeChime();
     render();
 
   } catch (error) {
@@ -1233,16 +1310,28 @@ document.getElementById('c-desc')?.addEventListener('input', (e) => {
         state.ownerLetters = ownerLetters;
         app.innerHTML = renderLetters(heart, ownerLetters);
       } else if (route.name === 'write') {
-        heart = await fetchPublicHeart(route.slug);
-        hearts = [heart, ...hearts.filter((h) => h.id !== heart.id)];
-        app.innerHTML = renderWrite(heart);
-      } else {
-        if (!heart) {
+        if (state.writeDraft.sent && heart) {
+          app.innerHTML = renderWrite(heart);
+        } else {
           heart = await fetchPublicHeart(route.slug);
           hearts = [heart, ...hearts.filter((h) => h.id !== heart.id)];
+          app.innerHTML = renderWrite(heart);
         }
+      } else if (route.name === 'heart') {
+        const heartPromise = heart
+          ? Promise.resolve(heart)
+          : fetchPublicHeart(route.slug);
+        const [resolvedHeart, ownerLetters] = await Promise.all([
+          heartPromise,
+          fetchOwnerLetters(route.slug),
+        ]);
 
-        app.innerHTML = renderHeartPage(route.slug);
+        heart = resolvedHeart;
+        if (!getHeartBySlug(route.slug)) {
+          hearts = [heart, ...hearts.filter((h) => h.id !== heart.id)];
+        }
+        state.ownerLetters = ownerLetters;
+        app.innerHTML = renderHeartPage(route.slug, ownerLetters.length);
       }
     } catch (error) {
       app.innerHTML = `
