@@ -832,7 +832,7 @@ async function callEdgeFunction(functionName, payload) {
           root.innerHTML = html;
           if (window.lucide) lucide.createIcons({ nodes: [root] });
 
-          const closeAll = () => { state.modal = null; state.readingLetterId = null; state.confirmDeleteId = null; renderModals(); };
+          const closeAll = () => { state.modal = null; state.readingLetterId = null; renderModals(); };
           document.getElementById('modal-bg')?.addEventListener('click', closeAll);
           document.getElementById('modal-close')?.addEventListener('click', closeAll);
           document.getElementById('modal-ok')?.addEventListener('click', closeAll);
