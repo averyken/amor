@@ -645,18 +645,6 @@ async function callEdgeFunction(functionName, payload) {
                 <p class="mt-2 text-sm text-muted">${t().lettersReceived(all.length)}</p>
               </div>
 
-              <div class="flex items-center gap-5 text-xs">
-                ${[
-                  { id: 'all', lbl: `All (${all.length})` },
-                  { id: 'unread', lbl: `Unread (${unread})` },
-                  { id: 'read', lbl: `Read (${all.length - unread})` },
-                ].map((f) => `
-                  <button type="button" data-filter="${f.id}" class="filter-link inline-flex min-h-[40px] items-center pb-1 transition-colors ${state.filter === f.id ? 'border-b border-rose-deep text-ink font-medium' : 'text-muted hover:text-ink'}">
-                    ${f.lbl}
-                  </button>`).join('')}
-              </div>
-            </div>
-
             ${filtered.length === 0 ? `
               <div class="flex flex-col items-center justify-center py-20 text-center">
                 <img src="${CUPID_IMG}" alt="Cupid waiting for letters" class="sculpture-blend w-36 h-auto mb-4" />
