@@ -219,8 +219,6 @@ async function callEdgeFunction(functionName, payload) {
             aboutLabel: 'About',
             emptyLetters: 'No letters have arrived yet.',
             emptySub: 'Share your link and your heart will quietly hold every note sent to you.',
-            visitorMode: 'Preview as visitor',
-            ownerMode: 'Back to owner view',
           },
           FIL: {
             heroTitle: 'Isang tahimik na tahanan para sa mga liham.',
@@ -247,8 +245,6 @@ async function callEdgeFunction(functionName, payload) {
             aboutLabel: 'Tungkol',
             emptyLetters: 'Wala pang dumarating na liham.',
             emptySub: 'Ibahagi ang iyong link upang makatanggap ng mga mensahe.',
-            visitorMode: 'Tingnan bilang bisita',
-            ownerMode: 'Bumalik bilang may-ari',
           },
         };
 
@@ -312,7 +308,6 @@ async function callEdgeFunction(functionName, payload) {
         let state = {
           lang: sGet('lang', 'EN'),
           soundOn: sGet('sound', true),
-          viewAsVisitor: false,
           filter: 'all',
           readingLetterId: null,
           reportingLetterId: null,
@@ -421,7 +416,7 @@ async function callEdgeFunction(functionName, payload) {
         const fmtShort = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch { return ''; } };
         const genCode = (owner) => `${(owner || 'CP').replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase().padEnd(2, 'X')}${Math.random().toString(36).slice(2, 6).toUpperCase()}`.slice(0, 6);
         const genSlug = (owner, title) => `${(owner || title || 'heart').toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-').slice(0, 22)}-${Math.random().toString(36).slice(2, 6)}`;
-        const makeShareUrl = (slug) => `${window.location.href.split('#')[0]}#/heart/${encodeURIComponent(slug)}`;
+        const makeShareUrl = (slug) => `${window.location.href.split('#')[0]}#/heart/${encodeURIComponent(slug)}/write`;
 
         async function copyText(str) {
           if (navigator.clipboard && window.isSecureContext) {
@@ -562,7 +557,6 @@ async function callEdgeFunction(functionName, payload) {
           const heart = getHeartBySlug(slug) || getActiveHeart();
           const list = getHeartLetters(heart.id);
           const glaze = getGlaze(heart.glazeId);
-          const isVisitor = state.viewAsVisitor;
 
           return `<section class="relative mx-auto flex w-full max-w-6xl flex-1 items-center px-5 pt-4 pb-24 sm:px-8 sm:py-12 lg:px-10 animate-fade">
             <div class="grid w-full items-center gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-8">
@@ -582,24 +576,13 @@ async function callEdgeFunction(functionName, payload) {
                 </p>
 
                 <div class="mt-7 flex w-full flex-col items-center gap-4 lg:items-start lg:gap-5">
-                  ${isVisitor ? `
-                    <a href="#/heart/${encodeURIComponent(heart.slug)}/write" class="inline-flex min-h-[48px] w-full max-w-[280px] sm:w-auto items-center justify-center rounded-full bg-rose-deep px-8 py-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-rose-hover">
-                      ${t().writeBtn}
-                    </a>
-                  ` : `
-                    <button id="share-heart-btn" data-url="${esc(makeShareUrl(heart.slug))}" type="button" class="inline-flex min-h-[48px] w-full max-w-[280px] sm:w-auto items-center justify-center gap-2 rounded-full bg-rose-deep px-8 py-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-rose-hover">
-                      ${t().shareBtn}
-                    </button>
-                  `}
+                  <button id="share-heart-btn" data-url="${esc(makeShareUrl(heart.slug))}" type="button" class="inline-flex min-h-[48px] w-full max-w-[280px] sm:w-auto items-center justify-center gap-2 rounded-full bg-rose-deep px-8 py-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-rose-hover">
+                    ${t().shareBtn}
+                  </button>
 
                   <div class="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-1 text-xs text-muted">
-                    ${isVisitor ? `
-                      <button id="toggle-visitor-btn" type="button" class="underline decoration-[#D5CEC4] underline-offset-4 hover:text-ink">${t().ownerMode}</button>
-                    ` : `
-                      <a href="#/heart/${encodeURIComponent(heart.slug)}/letters" class="underline decoration-[#D5CEC4] underline-offset-4 hover:text-ink">${t().myLetters}</a>
-                      <button id="show-my-code-btn" type="button" class="underline decoration-[#D5CEC4] underline-offset-4 hover:text-ink">${t().accessCode}</button>
-                      <button id="toggle-visitor-btn" type="button" class="underline decoration-[#D5CEC4] underline-offset-4 hover:text-ink">${t().visitorMode}</button>
-                    `}
+                    <a href="#/heart/${encodeURIComponent(heart.slug)}/letters" class="underline decoration-[#D5CEC4] underline-offset-4 hover:text-ink">${t().myLetters}</a>
+                    <button id="show-my-code-btn" type="button" class="underline decoration-[#D5CEC4] underline-offset-4 hover:text-ink">${t().accessCode}</button>
                   </div>
                 </div>
               </div>
@@ -621,12 +604,10 @@ async function callEdgeFunction(functionName, payload) {
               </div>
             </div>
 
-            ${!isVisitor ? `
-              <button id="open-customize-btn" type="button" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-20 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-white/95 px-4 py-2.5 text-xs font-medium text-ink shadow-sm backdrop-blur-sm transition hover:border-[#CFC7BC]">
-                <i data-lucide="sliders-horizontal" class="h-3.5 w-3.5 text-muted"></i>
-                ${t().customize}
-              </button>
-            ` : ''}
+            <button id="open-customize-btn" type="button" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-20 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-white/95 px-4 py-2.5 text-xs font-medium text-ink shadow-sm backdrop-blur-sm transition hover:border-[#CFC7BC]">
+              <i data-lucide="sliders-horizontal" class="h-3.5 w-3.5 text-muted"></i>
+              ${t().customize}
+            </button>
           </section>`;
         }
 
@@ -651,7 +632,6 @@ async function callEdgeFunction(functionName, payload) {
                 <img src="${CUPID_IMG}" alt="Cupid waiting for letters" class="sculpture-blend w-36 h-auto mb-4" />
                 <p class="font-serif text-2xl text-ink">${t().emptyLetters}</p>
                 <p class="mt-2 max-w-xs text-sm text-muted">${t().emptySub}</p>
-                <a href="#/heart/${encodeURIComponent(heart.slug)}/write" class="mt-6 text-xs text-rose-deep underline underline-offset-4 hover:opacity-80">Write a test letter</a>
               </div>
             ` : `
               <div class="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -686,17 +666,10 @@ async function callEdgeFunction(functionName, payload) {
               <img src="${CUPID_IMG}" alt="Cupid holding your delivered letter" class="sculpture-blend w-40 h-auto mb-4" />
               <h1 class="font-serif text-3xl font-normal text-ink sm:text-4xl">${t().sentTitle}</h1>
               <p class="mt-3 text-sm leading-relaxed text-muted">${t().sentSub(esc(heart.ownerName))}</p>
-              <div class="mt-8 flex items-center justify-center gap-5 text-xs">
-  <a href="#/heart/${encodeURIComponent(heart.slug)}" class="rounded-full bg-rose-deep px-7 py-3 text-sm font-medium text-white hover:bg-rose-hover transition">${t().backToHeart}</a>
-</div>
             </section>`;
           }
 
           return `<section class="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-12 animate-fade">
-            <a href="#/heart/${encodeURIComponent(heart.slug)}" class="mb-8 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink transition-colors">
-              <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i> ${esc(heart.title)}
-            </a>
-
             <div class="stationery-sheet rounded-sm border border-hairline p-5 sm:p-10 md:p-12">
               <p class="text-[11px] uppercase tracking-[0.16em] text-muted">To ${esc(heart.ownerName)}</p>
               <h1 class="mt-2 font-serif text-3xl font-normal text-ink sm:text-4xl">${t().writeBtn}</h1>
@@ -806,9 +779,8 @@ async function callEdgeFunction(functionName, payload) {
     <div class="w-full max-w-sm rounded-sm border border-hairline bg-ivory p-8 shadow-xl animate-fade" onclick="event.stopPropagation()">
       <button id="modal-close" type="button" class="float-right text-muted hover:text-ink"><i data-lucide="x" class="h-4 w-4"></i></button>
       <h3 class="font-serif text-3xl text-ink">Open your heart</h3>
-      <p class="mt-2 text-xs text-muted">Enter your heart link or public ID and your access code.</p>
+      <p class="mt-2 text-xs text-muted">Enter your access code.</p>
       <form id="code-form" class="mt-6 space-y-5">
-        <input id="heart-id-input" type="text" placeholder="Heart link or public ID" class="editorial-input" required />
         <input id="code-input" type="text" maxlength="6" placeholder="6-character access code" class="editorial-input uppercase tracking-[0.2em]" required />
         <p id="code-err" class="hidden text-xs text-rose-deep"></p>
         <button type="submit" class="w-full rounded-full bg-rose-deep py-3 text-sm font-medium text-white hover:bg-rose-hover">Open heart</button>
@@ -932,20 +904,9 @@ async function callEdgeFunction(functionName, payload) {
           document.getElementById('code-form')?.addEventListener('submit', async (e) => {
   e.preventDefault();
 
-  const rawHeartId = document.getElementById('heart-id-input').value.trim();
   const accessCode = document.getElementById('code-input').value.trim().toUpperCase();
   const errorElement = document.getElementById('code-err');
   const submitButton = e.currentTarget.querySelector('button[type="submit"]');
-
-  const uuidMatch = rawHeartId.match(
-    /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
-  );
-
-  if (!uuidMatch) {
-    errorElement.textContent = 'Please enter a valid heart link or public ID.';
-    errorElement.classList.remove('hidden');
-    return;
-  }
 
   if (!/^[ACDEFGHJKMNPQRTUVWXY34679]{6}$/.test(accessCode)) {
     errorElement.textContent = 'Please enter your 6-character access code.';
@@ -958,7 +919,11 @@ async function callEdgeFunction(functionName, payload) {
   errorElement.classList.add('hidden');
 
   try {
-    const publicId = uuidMatch[0];
+    const publicId = activeHeartId;
+
+    if (!publicId) {
+      throw new Error('There is no heart available to open.');
+    }
 
     const result = await callEdgeFunction('verify-owner', {
       public_id: publicId,
@@ -978,10 +943,10 @@ async function callEdgeFunction(functionName, payload) {
 
     hearts = [heart, ...hearts.filter((h) => h.id !== publicId)];
     activeHeartId = publicId;
+    sSet('hearts', hearts);
     sSet('active_heart_id', activeHeartId);
 
     state.modal = null;
-    state.viewAsVisitor = false;
 
     playChime(587.33);
 
@@ -1073,6 +1038,7 @@ document.getElementById('create-form')?.addEventListener('submit', async (e) => 
 
     hearts = [nh, ...hearts];
     activeHeartId = nh.id;
+    sSet('hearts', hearts);
 
     // Store the owner session only for this browser session.
     sessionStorage.setItem(
@@ -1090,7 +1056,6 @@ document.getElementById('create-form')?.addEventListener('submit', async (e) => 
       error: '',
     };
 
-    state.viewAsVisitor = false;
     state.modal = 'mycode';
 
     playAccessCodeChime();
@@ -1128,7 +1093,6 @@ document.getElementById('c-desc')?.addEventListener('input', (e) => {
             });
             document.getElementById('show-my-code-btn')?.addEventListener('click', () => { state.modal = 'mycode'; playAccessCodeChime(); renderModals(); });
             document.getElementById('open-customize-btn')?.addEventListener('click', () => { state.modal = 'customize'; renderModals(); });
-            document.getElementById('toggle-visitor-btn')?.addEventListener('click', () => { state.viewAsVisitor = !state.viewAsVisitor; render(); });
           }
 
           if (route.name === 'letters') {
@@ -1215,6 +1179,14 @@ document.getElementById('c-desc')?.addEventListener('input', (e) => {
   const app = document.getElementById('app');
 
   if (
+    route.name === 'heart' &&
+    !sessionStorage.getItem(`amor_owner_session_${route.slug}`)
+  ) {
+    window.location.hash = `#/heart/${encodeURIComponent(route.slug)}/write`;
+    return;
+  }
+
+  if (
     route.name === 'heart' ||
     route.name === 'write' ||
     route.name === 'letters'
@@ -1228,15 +1200,21 @@ document.getElementById('c-desc')?.addEventListener('input', (e) => {
     try {
       let heart = getHeartBySlug(route.slug);
 
-      if (!heart) {
-        heart = await fetchPublicHeart(route.slug);
-        hearts = [heart, ...hearts.filter((h) => h.id !== heart.id)];
-      }
-
       if (route.name === 'letters') {
-        const ownerLetters = await fetchOwnerLetters(route.slug);
-state.ownerLetters = ownerLetters;
-app.innerHTML = renderLetters(heart, ownerLetters);
+        const heartPromise = heart
+          ? Promise.resolve(heart)
+          : fetchPublicHeart(route.slug);
+        const [resolvedHeart, ownerLetters] = await Promise.all([
+          heartPromise,
+          fetchOwnerLetters(route.slug),
+        ]);
+
+        heart = resolvedHeart;
+        if (!getHeartBySlug(route.slug)) {
+          hearts = [heart, ...hearts.filter((h) => h.id !== heart.id)];
+        }
+        state.ownerLetters = ownerLetters;
+        app.innerHTML = renderLetters(heart, ownerLetters);
       } else if (route.name === 'heart') {
         app.innerHTML = renderHeartPage(route.slug);
       } else {
