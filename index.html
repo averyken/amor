@@ -764,17 +764,7 @@ async function callEdgeFunction(functionName, payload) {
                 </article>
               </div>`;
             }
-          } else if (state.confirmDeleteId) {
-            html += `<div id="modal-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-[2px]">
-              <div class="w-full max-w-sm rounded-sm border border-hairline bg-ivory p-7 text-center shadow-xl animate-fade" onclick="event.stopPropagation()">
-                <h3 class="font-serif text-2xl text-ink">Remove this letter?</h3>
-                <p class="mt-2 text-xs text-muted">This note will be permanently deleted from your heart.</p>
-                <div class="mt-6 flex items-center justify-center gap-4">
-                  <button id="del-cancel" type="button" class="text-xs text-muted hover:text-ink">Cancel</button>
-                  <button id="del-confirm" type="button" class="rounded-full bg-rose-deep px-5 py-2 text-xs font-medium text-white hover:bg-rose-hover">Delete</button>
-                </div>
-              </div>
-            </div>`;
+            
         } else if (state.modal === 'code') {
   html += `<div id="modal-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-[2px]">
     <div class="w-full max-w-sm rounded-sm border border-hairline bg-ivory p-8 shadow-xl animate-fade" onclick="event.stopPropagation()">
