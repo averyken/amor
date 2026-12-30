@@ -757,8 +757,13 @@ async function callEdgeFunction(functionName, payload) {
                   <div class="my-6 h-px w-12 bg-rose-soft"></div>
                   <p class="whitespace-pre-wrap font-serif text-[18px] sm:text-[20px] leading-[1.68] text-ink/90 break-words">${esc(l.message)}</p>
                   <p class="mt-9 font-serif text-xl italic text-ink">— ${l.isAnonymous ? 'Anonymous' : esc(l.senderName)}</p>
-                 <div class="mt-10 flex justify-end border-t border-[#EFE9E1] pt-5 text-xs text-muted">
-  <button id="ltr-done" type="button" class="text-ink font-medium hover:opacity-70">Close</button>
+                 <div class="mt-10 flex items-center justify-between border-t border-[#EFE9E1] pt-5 text-xs">
+  <button id="ltr-report" type="button" class="font-medium text-rose-deep hover:opacity-70">
+    Report letter
+  </button>
+  <button id="ltr-done" type="button" class="text-ink font-medium hover:opacity-70">
+    Close
+  </button>
 </div>
                 </article>
               </div>`;
