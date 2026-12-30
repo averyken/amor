@@ -873,6 +873,12 @@ async function callEdgeFunction(functionName, payload) {
           document.getElementById('modal-close')?.addEventListener('click', closeAll);
           document.getElementById('modal-ok')?.addEventListener('click', closeAll);
           document.getElementById('ltr-done')?.addEventListener('click', closeAll);
+          document.getElementById('ltr-report')?.addEventListener('click', () => {
+  state.reportingLetterId = state.readingLetterId;
+  state.readingLetterId = null;
+  state.modal = 'report';
+  renderModals();
+});
 
           document.getElementById('code-form')?.addEventListener('submit', async (e) => {
   e.preventDefault();
