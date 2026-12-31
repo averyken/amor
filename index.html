@@ -470,6 +470,41 @@ async function callEdgeFunction(functionName, payload) {
     isRead: false,
   }));
 }
+        async function findOwnedHeart() {
+          const sessionPrefix = 'amor_owner_session_';
+          const sessions = Array.from(
+            { length: sessionStorage.length },
+            (_, index) => sessionStorage.key(index)
+          )
+            .filter((key) => key?.startsWith(sessionPrefix))
+            .map((key) => ({
+              publicId: key.slice(sessionPrefix.length),
+              sessionToken: sessionStorage.getItem(key),
+            }))
+            .filter((session) => session.sessionToken);
+
+          for (const session of sessions) {
+            try {
+              const result = await callEdgeFunction('get-owner-session', {
+                public_id: session.publicId,
+                owner_session_token: session.sessionToken,
+              });
+
+              if (
+                result.success &&
+                result.heart?.public_id === session.publicId
+              ) {
+                return result.heart.public_id;
+              }
+            } catch (error) {
+              if (error.message !== 'Invalid or expired session.') {
+                throw error;
+              }
+            }
+          }
+
+          return null;
+        }
         const getHeartLetters = (hid) => letters.filter((l) => l.heartId === hid).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
         const fmtDate = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }); } catch { return 'Recent'; } };
         const fmtShort = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch { return ''; } };
@@ -521,12 +556,7 @@ async function callEdgeFunction(functionName, payload) {
           const route = parseRoute();
 
           if (myHeartLink) {
-            const ownedHeart = hearts.find((heart) =>
-              sessionStorage.getItem(`amor_owner_session_${heart.id}`)
-            );
-            myHeartLink.href = ownedHeart
-              ? `#/heart/${encodeURIComponent(ownedHeart.slug)}`
-              : '#/create';
+            myHeartLink.href = '#/create';
             myHeartLink.classList.toggle('hidden', route.name !== 'write');
           }
         }
@@ -1356,6 +1386,25 @@ document.getElementById('c-desc')?.addEventListener('input', (e) => {
 }
 
         // Global utility controls
+        document.getElementById('my-heart-link').addEventListener('click', async (event) => {
+          event.preventDefault();
+
+          const link = event.currentTarget;
+          if (link.getAttribute('aria-busy') === 'true') return;
+
+          link.setAttribute('aria-busy', 'true');
+
+          try {
+            const publicId = await findOwnedHeart();
+            window.location.hash = publicId
+              ? `#/heart/${encodeURIComponent(publicId)}`
+              : '#/create';
+          } catch (error) {
+            toast(error.message || 'Could not verify your heart. Please try again.');
+          } finally {
+            link.removeAttribute('aria-busy');
+          }
+        });
         document.getElementById('util-help').addEventListener('click', () => { state.modal = 'help'; renderModals(); });
         document.getElementById('footer-help').addEventListener('click', () => { state.modal = 'help'; renderModals(); });
         document.getElementById('footer-about').addEventListener('click', () => { state.modal = 'about'; renderModals(); });
